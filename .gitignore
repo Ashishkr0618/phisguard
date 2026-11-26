@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+*.sqlite3
+phishguard.db
+.env
+.venv
+venv/
+ENV/
+.idea/
+.vscode/

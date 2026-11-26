@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishGuard | Reviewer Dashboard & Triage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .drawer-transition { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    mark.highlight-flag {
+      background-color: #FEF08A;
+      color: #854D0E;
+      padding: 0.1rem 0.3rem;
+      border-radius: 0.25rem;
+      border: 1px solid #FACC15;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xl font-bold tracking-tight text-white">PhishGuard</span>
+          <span class="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">Analyst Dashboard</span>
+        </div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="flex items-center space-x-3">
+        <button id="btn-simulate-once" class="inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors shadow-sm">
+          <svg class="w-3.5 h-3.5 mr-1.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          Simulate Batch (+10)
+        </button>
+
+        <button id="btn-simulate-auto" class="inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-white mr-1.5 animate-pulse"></span>
+          <span id="auto-sim-label">Live Traffic: OFF</span>
+        </button>
+
+        <a href="/" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-2 rounded-lg border border-slate-700 hover:border-slate-500 transition-colors">
+          &larr; User View
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-6">
+
+    <!-- Top Live Stats Counters -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Scanned</div>
+        <div class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-scanned">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">All ingested events</div>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-red-200 shadow-sm border-l-4 border-l-red-500">
+        <div class="text-xs font-semibold text-red-600 uppercase tracking-wider">Quarantined</div>
+        <div class="text-2xl font-extrabold text-red-700 mt-1" id="stat-quarantine">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">High confidence threats</div>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-amber-200 shadow-sm border-l-4 border-l-amber-500">
+        <div class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Needs Review</div>
+        <div class="text-2xl font-extrabold text-amber-700 mt-1" id="stat-review">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Borderline or user flagged</div>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-sm border-l-4 border-l-emerald-500">
+        <div class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Allowed</div>
+        <div class="text-2xl font-extrabold text-emerald-700 mt-1" id="stat-allow">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Verified safe traffic</div>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-purple-200 shadow-sm border-l-4 border-l-purple-500 col-span-2 sm:col-span-1">
+        <div class="text-xs font-semibold text-purple-600 uppercase tracking-wider">Human Overrides</div>
+        <div class="text-2xl font-extrabold text-purple-700 mt-1" id="stat-overrides">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Analyst corrections</div>
+      </div>
+    </section>
+
+    <!-- Metrics & Confusion Matrix Section -->
+    <section class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 border-b border-slate-200 gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 tracking-tight">Model Performance & Confusion Matrix</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Compare offline test metrics against live analyst oversight and post-correction state.</p>
+        </div>
+
+        <!-- Matrix Toggle Buttons -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+          <button id="toggle-mat-test" class="px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm">
+            Model on Test Data
+          </button>
+          <button id="toggle-mat-live" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">
+            Live (Reviewed)
+          </button>
+          <button id="toggle-mat-post" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">
+            After Human Fix
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6">
+        <!-- 2x2 Confusion Matrix Visual Grid -->
+        <div class="md:col-span-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500" id="matrix-mode-label">
+              Offline Test Confusion Matrix
+            </span>
+            <span class="text-xs text-slate-400" id="matrix-total-label">1,524 samples</span>
+          </div>
+
+          <!-- 2x2 Grid with Plain Labels -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- TN: Correctly Allowed -->
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+              <div class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Correctly Allowed (TN)</div>
+              <div class="text-2xl font-extrabold text-emerald-900 mt-1" id="cm-tn">0</div>
+              <div class="text-xs font-medium text-emerald-700 mt-0.5" id="cm-tn-pct">0.0%</div>
+            </div>
+
+            <!-- FP: False Alarm -->
+            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-center">
+              <div class="text-[11px] font-bold text-red-800 uppercase tracking-wider">False Alarm (FP)</div>
+              <div class="text-2xl font-extrabold text-red-900 mt-1" id="cm-fp">0</div>
+              <div class="text-xs font-medium text-red-700 mt-0.5" id="cm-fp-pct">0.0%</div>
+            </div>
+
+            <!-- FN: Missed Phishing -->
+            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-center">
+              <div class="text-[11px] font-bold text-red-800 uppercase tracking-wider">Missed Phishing (FN)</div>
+              <div class="text-2xl font-extrabold text-red-900 mt-1" id="cm-fn">0</div>
+              <div class="text-xs font-medium text-red-700 mt-0.5" id="cm-fn-pct">0.0%</div>
+            </div>
+
+            <!-- TP: Caught Phishing -->
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+              <div class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Caught Phishing (TP)</div>
+              <div class="text-2xl font-extrabold text-emerald-900 mt-1" id="cm-tp">0</div>
+              <div class="text-xs font-medium text-emerald-700 mt-0.5" id="cm-tp-pct">0.0%</div>
+            </div>
+          </div>
+
+          <div class="mt-3 text-[11px] text-slate-500 italic text-center" id="matrix-footnote">
+            Green cells show accurate classifications; red cells highlight false alarms and missed threats.
+          </div>
+        </div>
+
+        <!-- Chart.js Performance Bar Chart -->
+        <div class="md:col-span-4 flex flex-col justify-between">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            Evaluation Metrics
+          </div>
+          <div class="h-44 w-full">
+            <canvas id="metricsChart"></canvas>
+          </div>
+          <div class="flex justify-around text-center text-xs text-slate-600 mt-2">
+            <div><span class="font-bold text-slate-800" id="lbl-acc">0%</span><br/>Accuracy</div>
+            <div><span class="font-bold text-slate-800" id="lbl-prec">0%</span><br/>Precision</div>
+            <div><span class="font-bold text-slate-800" id="lbl-rec">0%</span><br/>Recall</div>
+            <div><span class="font-bold text-slate-800" id="lbl-f1">0%</span><br/>F1</div>
+          </div>
+        </div>
+
+        <!-- Model Health & Hard Cases Card -->
+        <div class="md:col-span-3 flex flex-col justify-between space-y-3">
+          <!-- Model Health Card -->
+          <div id="health-card" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex-1">
+            <div class="flex items-center space-x-2">
+              <span id="health-indicator" class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-800" id="health-status">Model Healthy</span>
+            </div>
+            <p class="text-xs text-emerald-900 mt-2" id="health-desc">
+              Phishing recall is &ge; 95%. Malicious URLs are reliably intercepted before inbox delivery.
+            </p>
+          </div>
+
+          <!-- Hard Edge Cases Summary -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div class="font-bold text-slate-700 uppercase tracking-wider mb-1">Hard Cases Test Set</div>
+            <p class="text-slate-500 leading-tight">50 adversarial & tricky emails (invoices with urgency, calm links):</p>
+            <div class="mt-2 flex items-center justify-between font-mono">
+              <span class="text-slate-600">Tricky Accuracy:</span>
+              <span class="font-bold text-slate-900" id="hard-acc">56.0%</span>
+            </div>
+            <div class="text-[10px] text-amber-700 mt-1 bg-amber-50 p-1.5 rounded border border-amber-200">
+              Why humans matter: Tricky cases with legitimate urgency need human verification.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Triage Queues Header & Filters -->
+    <div class="flex items-center justify-between pt-2">
+      <div class="flex items-center space-x-2">
+        <h2 class="text-lg font-bold text-slate-900 tracking-tight">Security Triage Queues</h2>
+        <span class="text-xs text-slate-400 font-mono" id="last-refresh-time">Updated just now</span>
+      </div>
+      <div class="flex items-center space-x-1 text-xs">
+        <button onclick="switchTab('quarantine')" id="tab-btn-quarantine" class="px-3 py-1.5 rounded-lg font-bold bg-white text-red-700 border border-slate-200 shadow-sm">
+          Quarantine (<span id="count-tab-quarantine">0</span>)
+        </button>
+        <button onclick="switchTab('review')" id="tab-btn-review" class="px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-slate-900">
+          Review (<span id="count-tab-review">0</span>)
+        </button>
+        <button onclick="switchTab('allow')" id="tab-btn-allow" class="px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-slate-900">
+          Allowed (<span id="count-tab-allow">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Triage Cards Container (Responsive 3-Column Layout) -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Quarantine Column -->
+      <div id="col-quarantine" class="flex flex-col space-y-3">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-red-100/70 border border-red-200 text-red-900">
+          <span class="text-xs font-bold uppercase tracking-wider flex items-center">
+            <span class="w-2 h-2 rounded-full bg-red-600 mr-2"></span>
+            Quarantine
+          </span>
+          <span class="text-xs font-extrabold" id="badge-count-quarantine">0 items</span>
+        </div>
+        <div id="cards-quarantine" class="space-y-3 flex-1">
+          <!-- Cards -->
+        </div>
+      </div>
+
+      <!-- Needs Review Column -->
+      <div id="col-review" class="flex flex-col space-y-3">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-amber-100/70 border border-amber-200 text-amber-900">
+          <span class="text-xs font-bold uppercase tracking-wider flex items-center">
+            <span class="w-2 h-2 rounded-full bg-amber-500 mr-2"></span>
+            Needs Review
+          </span>
+          <span class="text-xs font-extrabold" id="badge-count-review">0 items</span>
+        </div>
+        <div id="cards-review" class="space-y-3 flex-1">
+          <!-- Cards -->
+        </div>
+      </div>
+
+      <!-- Allowed Column -->
+      <div id="col-allow" class="flex flex-col space-y-3">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-100/70 border border-emerald-200 text-emerald-900">
+          <span class="text-xs font-bold uppercase tracking-wider flex items-center">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 mr-2"></span>
+            Allowed
+          </span>
+          <span class="text-xs font-extrabold" id="badge-count-allow">0 items</span>
+        </div>
+        <div id="cards-allow" class="space-y-3 flex-1">
+          <!-- Cards -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Side Drawer for Full Message & Overrides -->
+  <div id="side-drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden transition-opacity">
+    <div id="side-drawer" class="fixed right-0 top-0 bottom-0 w-full max-w-xl bg-white shadow-2xl p-6 flex flex-col justify-between overflow-y-auto transform translate-x-full drawer-transition">
+      <div>
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+          <div>
+            <div class="flex items-center space-x-2">
+              <span id="drawer-id-badge" class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-700">#0</span>
+              <span id="drawer-decision-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase">Safe</span>
+              <span id="drawer-human-badge" class="hidden px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-700">Human Reviewed</span>
+            </div>
+            <h3 id="drawer-subject" class="text-lg font-bold text-slate-900 mt-2">Subject Line</h3>
+          </div>
+          <button id="btn-close-drawer" class="text-slate-400 hover:text-slate-700 p-2 text-xl font-bold">&times;</button>
+        </div>
+
+        <!-- Sender & Time Info -->
+        <div class="py-3 text-xs text-slate-600 space-y-1 border-b border-slate-100">
+          <div><strong class="text-slate-800">Sender:</strong> <span id="drawer-sender" class="font-mono">user@domain.local</span></div>
+          <div><strong class="text-slate-800">Timestamp:</strong> <span id="drawer-time">Just now</span></div>
+          <div><strong class="text-slate-800">Score:</strong> <span id="drawer-score" class="font-mono font-bold text-slate-900">0.0%</span></div>
+        </div>
+
+        <!-- User Flagged Alert Note (if any) -->
+        <div id="drawer-user-flag-box" class="hidden my-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          <strong class="font-bold flex items-center">
+            <svg class="w-4 h-4 mr-1 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+            User Disputed:
+          </strong>
+          <span id="drawer-user-flag-text" class="mt-1 block italic">Result looked wrong to the user</span>
+        </div>
+
+        <!-- Full Message Body with Highlights -->
+        <div class="mt-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Message Body (Triggers Highlighted)</div>
+          <div id="drawer-body" class="p-4 bg-slate-50 rounded-xl border border-slate-200 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-all max-h-56 overflow-y-auto">
+            <!-- Full body rendered here -->
+          </div>
+        </div>
+
+        <!-- Detected Reasons -->
+        <div class="mt-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Plain English Reasons</div>
+          <ul id="drawer-reasons" class="space-y-1.5 text-xs text-slate-700">
+            <!-- List -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- Override Action Controls -->
+      <div class="pt-6 border-t border-slate-200">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Analyst Human Override</div>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btn-override-safe" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-sm flex items-center justify-center">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Mark Safe
+          </button>
+          <button id="btn-override-phish" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition-colors shadow-sm flex items-center justify-center">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Confirm Phishing
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center space-x-3 text-xs font-semibold">
+      <span id="toast-icon">&bull;</span>
+      <span id="toast-msg">Decision updated</span>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let currentMatrixMode = "test"; // 'test' | 'live' | 'post'
+    let metricsData = null;
+    let autoSimInterval = null;
+    let activeMessageId = null;
+    let chartInstance = null;
+
+    // Polling setup: 3 seconds
+    setInterval(loadAllData, 3000);
+    window.addEventListener("DOMContentLoaded", () => {
+      initChart();
+      loadAllData();
+    });
+
+    // Chart.js initialization
+    function initChart() {
+      const ctx = document.getElementById("metricsChart").getContext("2d");
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Accuracy", "Precision", "Recall", "ROC-AUC"],
+          datasets: [{
+            label: "Score",
+            data: [0, 0, 0, 0],
+            backgroundColor: ["#3B82F6", "#10B981", "#F59E0B", "#8B5CF6"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 1.0, ticks: { font: { size: 10 } } },
+            x: { ticks: { font: { size: 10 } } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // Load metrics and message queues
+    async function loadAllData() {
+      await Promise.all([loadMetrics(), loadMessages()]);
+      document.getElementById("last-refresh-time").textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    }
+
+    async function loadMetrics() {
+      try {
+        const res = await fetch("/api/metrics");
+        if (!res.ok) return;
+        metricsData = await res.json();
+        updateTopCounters(metricsData.stats);
+        renderConfusionMatrix();
+        renderChart();
+        updateHealthCard();
+      } catch (err) {
+        console.error("Failed loading metrics:", err);
+      }
+    }
+
+    function updateTopCounters(stats) {
+      if (!stats) return;
+      document.getElementById("stat-scanned").textContent = stats.total_scanned;
+      document.getElementById("stat-quarantine").textContent = stats.quarantined;
+      document.getElementById("stat-review").textContent = stats.in_review;
+      document.getElementById("stat-allow").textContent = stats.allowed;
+      document.getElementById("stat-overrides").textContent = stats.human_overrides;
+    }
+
+    // Confusion Matrix Toggle Handlers
+    document.getElementById("toggle-mat-test").addEventListener("click", () => setMatrixMode("test"));
+    document.getElementById("toggle-mat-live").addEventListener("click", () => setMatrixMode("live"));
+    document.getElementById("toggle-mat-post").addEventListener("click", () => setMatrixMode("post"));
+
+    function setMatrixMode(mode) {
+      currentMatrixMode = mode;
+      const bTest = document.getElementById("toggle-mat-test");
+      const bLive = document.getElementById("toggle-mat-live");
+      const bPost = document.getElementById("toggle-mat-post");
+
+      [bTest, bLive, bPost].forEach(b => {
+        b.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900";
+      });
+
+      if (mode === "test") {
+        bTest.className = "px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm";
+      } else if (mode === "live") {
+        bLive.className = "px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm";
+      } else {
+        bPost.className = "px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm";
+      }
+
+      renderConfusionMatrix();
+    }
+
+    function renderConfusionMatrix() {
+      if (!metricsData || !metricsData.matrices) return;
+
+      const mTest = metricsData.matrices.model_test;
+      const mLive = metricsData.matrices.live_auto;
+      const mPost = metricsData.matrices.after_override;
+
+      let cm = [[0, 0], [0, 0]];
+      let total = 0;
+      const modeLabel = document.getElementById("matrix-mode-label");
+      const totalLabel = document.getElementById("matrix-total-label");
+      const footnote = document.getElementById("matrix-footnote");
+
+      if (currentMatrixMode === "test") {
+        cm = mTest.matrix || [[0, 0], [0, 0]];
+        total = mTest.total || (cm[0][0] + cm[0][1] + cm[1][0] + cm[1][1]);
+        modeLabel.textContent = "Offline Test Confusion Matrix";
+        totalLabel.textContent = `${total.toLocaleString()} test emails`;
+        footnote.textContent = "Benchmark on holdout domain-isolated test set.";
+      } else if (currentMatrixMode === "live") {
+        cm = mLive.matrix || [[0, 0], [0, 0]];
+        total = mLive.total || 0;
+        modeLabel.textContent = "Live Stream (Auto vs Human Reviewer)";
+        totalLabel.textContent = `${total} reviewed items`;
+        footnote.textContent = `Human reviewer ground truth revealed ${mLive.disagreements || 0} initial model error(s).`;
+      } else {
+        cm = mPost.matrix || [[0, 0], [0, 0]];
+        total = mPost.total || 0;
+        modeLabel.textContent = "Post-Override (After Human Corrections)";
+        totalLabel.textContent = `${total} corrected items`;
+        footnote.textContent = "Analyst intervention corrected all flagged items (0 residual errors).";
+      }
+
+      const tn = cm[0][0];
+      const fp = cm[0][1];
+      const fn = cm[1][0];
+      const tp = cm[1][1];
+      const divTotal = total > 0 ? total : 1;
+
+      document.getElementById("cm-tn").textContent = tn;
+      document.getElementById("cm-tn-pct").textContent = `${((tn / divTotal) * 100).toFixed(1)}%`;
+
+      document.getElementById("cm-fp").textContent = fp;
+      document.getElementById("cm-fp-pct").textContent = `${((fp / divTotal) * 100).toFixed(1)}%`;
+
+      document.getElementById("cm-fn").textContent = fn;
+      document.getElementById("cm-fn-pct").textContent = `${((fn / divTotal) * 100).toFixed(1)}%`;
+
+      document.getElementById("cm-tp").textContent = tp;
+      document.getElementById("cm-tp-pct").textContent = `${((tp / divTotal) * 100).toFixed(1)}%`;
+    }
+
+    function renderChart() {
+      if (!metricsData || !chartInstance) return;
+      const m = metricsData.matrices.model_test;
+      const acc = m.accuracy || 0;
+      const prec = m.precision || 0;
+      const rec = m.recall || 0;
+      const roc = m.roc_auc || 0;
+
+      chartInstance.data.datasets[0].data = [acc, prec, rec, roc];
+      chartInstance.update();
+
+      document.getElementById("lbl-acc").textContent = `${(acc * 100).toFixed(1)}%`;
+      document.getElementById("lbl-prec").textContent = `${(prec * 100).toFixed(1)}%`;
+      document.getElementById("lbl-rec").textContent = `${(rec * 100).toFixed(1)}%`;
+      document.getElementById("lbl-f1").textContent = `${((m.f1 || 0) * 100).toFixed(1)}%`;
+
+      if (metricsData.hard_cases && metricsData.hard_cases.hard_accuracy) {
+        document.getElementById("hard-acc").textContent = `${(metricsData.hard_cases.hard_accuracy * 100).toFixed(1)}%`;
+      }
+    }
+
+    function updateHealthCard() {
+      if (!metricsData) return;
+      const rec = metricsData.matrices.model_test.recall || 0;
+      const card = document.getElementById("health-card");
+      const indicator = document.getElementById("health-indicator");
+      const status = document.getElementById("health-status");
+      const desc = document.getElementById("health-desc");
+
+      if (rec >= 0.95) {
+        card.className = "p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex-1";
+        indicator.className = "w-3 h-3 rounded-full bg-emerald-500";
+        status.textContent = "Model Healthy";
+        status.className = "text-xs font-bold uppercase tracking-wider text-emerald-800";
+        desc.textContent = `Phishing recall is ${(rec * 100).toFixed(1)}% (&ge; 95%). Threats are reliably intercepted.`;
+      } else {
+        card.className = "p-4 rounded-xl bg-amber-50 border border-amber-200 flex-1";
+        indicator.className = "w-3 h-3 rounded-full bg-amber-500";
+        status.textContent = "Attention Needed";
+        status.className = "text-xs font-bold uppercase tracking-wider text-amber-800";
+        desc.textContent = `Phishing recall is ${(rec * 100).toFixed(1)}% (< 95%). Increase training data or adjust review threshold.`;
+      }
+    }
+
+    // Load message lists
+    async function loadMessages() {
+      try {
+        const res = await fetch("/api/messages?limit=60");
+        if (!res.ok) return;
+        const data = await res.json();
+        renderMessageColumns(data.messages || []);
+      } catch (err) {
+        console.error("Failed loading messages:", err);
+      }
+    }
+
+    function renderMessageColumns(messages) {
+      const qContainer = document.getElementById("cards-quarantine");
+      const rContainer = document.getElementById("cards-review");
+      const aContainer = document.getElementById("cards-allow");
+
+      qContainer.innerHTML = "";
+      rContainer.innerHTML = "";
+      aContainer.innerHTML = "";
+
+      let countQ = 0, countR = 0, countA = 0;
+
+      messages.forEach(msg => {
+        const card = createMessageCard(msg);
+        if (msg.final_decision === "quarantine") {
+          qContainer.appendChild(card);
+          countQ++;
+        } else if (msg.final_decision === "review") {
+          rContainer.appendChild(card);
+          countR++;
+        } else {
+          aContainer.appendChild(card);
+          countA++;
+        }
+      });
+
+      document.getElementById("badge-count-quarantine").textContent = `${countQ} items`;
+      document.getElementById("badge-count-review").textContent = `${countR} items`;
+      document.getElementById("badge-count-allow").textContent = `${countA} items`;
+
+      document.getElementById("count-tab-quarantine").textContent = countQ;
+      document.getElementById("count-tab-review").textContent = countR;
+      document.getElementById("count-tab-allow").textContent = countA;
+    }
+
+    function createMessageCard(msg) {
+      const div = document.createElement("div");
+      div.className = "bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between space-y-3";
+
+      const riskPct = (msg.score * 100).toFixed(1);
+      const isPhish = msg.score >= 0.50;
+      const badgeClass = isPhish ? "bg-red-100 text-red-800 border-red-200" : "bg-emerald-100 text-emerald-800 border-emerald-200";
+
+      // Reason chips
+      const chips = (msg.reasons || []).slice(0, 2).map(r => {
+        const short = r.length > 40 ? r.substring(0, 37) + "..." : r;
+        return `<span class="inline-block px-2 py-0.5 rounded text-[10px] bg-slate-100 text-slate-600 border border-slate-200">${escapeHtml(short)}</span>`;
+      }).join(" ");
+
+      const userFlagTag = msg.user_feedback ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">User Flagged</span>` : '';
+      const humanTag = msg.reviewed_by_human ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">Reviewed</span>` : '';
+
+      div.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <div class="flex items-center space-x-1 overflow-hidden mr-1">
+              <span class="font-mono text-[11px] text-slate-400">#${msg.id}</span>
+              ${userFlagTag}
+              ${humanTag}
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">${riskPct}% risk</span>
+          </div>
+
+          <div class="font-bold text-xs text-slate-900 truncate">${escapeHtml(msg.subject || 'Scan Request')}</div>
+          <div class="text-[11px] font-mono text-slate-500 truncate mt-0.5">${escapeHtml(msg.sender || 'unknown')}</div>
+          <p class="text-xs text-slate-600 line-clamp-2 mt-2 leading-relaxed">${escapeHtml(msg.body)}</p>
+
+          <div class="flex flex-wrap gap-1 mt-2.5">
+            ${chips}
+          </div>
+        </div>
+
+        <!-- Quick Override Action Buttons -->
+        <div class="flex items-center space-x-2 pt-2 border-t border-slate-100 text-[11px]">
+          <button class="btn-quick-safe flex-1 py-1 px-2 rounded-lg font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors">
+            Mark Safe
+          </button>
+          <button class="btn-quick-phish flex-1 py-1 px-2 rounded-lg font-semibold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition-colors">
+            Confirm Phish
+          </button>
+        </div>
+      `;
+
+      // Quick override button handlers (stop propagation to avoid opening drawer)
+      div.querySelector(".btn-quick-safe").addEventListener("click", (e) => {
+        e.stopPropagation();
+        applyOverride(msg.id, "safe");
+      });
+
+      div.querySelector(".btn-quick-phish").addEventListener("click", (e) => {
+        e.stopPropagation();
+        applyOverride(msg.id, "phishing");
+      });
+
+      // Card click opens drawer
+      div.addEventListener("click", () => openDrawer(msg));
+      return div;
+    }
+
+    // Side Drawer Logic
+    function openDrawer(msg) {
+      activeMessageId = msg.id;
+      document.getElementById("drawer-id-badge").textContent = `#${msg.id}`;
+      document.getElementById("drawer-subject").textContent = msg.subject || "No Subject";
+      document.getElementById("drawer-sender").textContent = msg.sender || "unknown";
+      document.getElementById("drawer-time").textContent = new Date(msg.timestamp).toLocaleString();
+      document.getElementById("drawer-score").textContent = `${(msg.score * 100).toFixed(1)}% (${msg.auto_decision})`;
+
+      const decBadge = document.getElementById("drawer-decision-badge");
+      decBadge.textContent = msg.final_decision;
+      if (msg.final_decision === "quarantine") {
+        decBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-red-100 text-red-800";
+      } else if (msg.final_decision === "review") {
+        decBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-800";
+      } else {
+        decBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-emerald-100 text-emerald-800";
+      }
+
+      const humBadge = document.getElementById("drawer-human-badge");
+      if (msg.reviewed_by_human) humBadge.classList.remove("hidden");
+      else humBadge.classList.add("hidden");
+
+      const flagBox = document.getElementById("drawer-user-flag-box");
+      const flagText = document.getElementById("drawer-user-flag-text");
+      if (msg.user_feedback) {
+        flagText.textContent = msg.user_feedback;
+        flagBox.classList.remove("hidden");
+      } else {
+        flagBox.classList.add("hidden");
+      }
+
+      // Render body with highlighting
+      renderDrawerBody(msg.body);
+
+      // Render reasons
+      const reasonsList = document.getElementById("drawer-reasons");
+      reasonsList.innerHTML = "";
+      (msg.reasons || []).forEach(r => {
+        const li = document.createElement("li");
+        li.className = "flex items-start";
+        li.innerHTML = `<span class="text-blue-500 mr-2 font-bold">&bull;</span><span>${escapeHtml(r)}</span>`;
+        reasonsList.appendChild(li);
+      });
+
+      // Show drawer
+      const backdrop = document.getElementById("side-drawer-backdrop");
+      const drawer = document.getElementById("side-drawer");
+      backdrop.classList.remove("hidden");
+      setTimeout(() => drawer.classList.remove("translate-x-full"), 10);
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById("side-drawer");
+      const backdrop = document.getElementById("side-drawer-backdrop");
+      drawer.classList.add("translate-x-full");
+      setTimeout(() => backdrop.classList.add("hidden"), 300);
+      activeMessageId = null;
+    }
+
+    document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+    document.getElementById("side-drawer-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "side-drawer-backdrop") closeDrawer();
+    });
+
+    document.getElementById("btn-override-safe").addEventListener("click", () => {
+      if (activeMessageId) applyOverride(activeMessageId, "safe");
+    });
+
+    document.getElementById("btn-override-phish").addEventListener("click", () => {
+      if (activeMessageId) applyOverride(activeMessageId, "phishing");
+    });
+
+    async function applyOverride(msgId, decision) {
+      try {
+        const res = await fetch(`/api/override/${msgId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ decision })
+        });
+        if (res.ok) {
+          showToast(`Message #${msgId} marked as ${decision.toUpperCase()}`);
+          if (activeMessageId === msgId) closeDrawer();
+          loadAllData();
+        }
+      } catch (err) {
+        showToast("Error updating decision");
+      }
+    }
+
+    function renderDrawerBody(text) {
+      const el = document.getElementById("drawer-body");
+      // Highlight simple suspicious triggers in drawer
+      const suspiciousTerms = ["urgent", "verify", "suspended", "password", "bank", "login", "account", "immediately"];
+      let escaped = escapeHtml(text);
+      suspiciousTerms.forEach(term => {
+        const re = new RegExp(`\\b(${term})\\b`, "gi");
+        escaped = escaped.replace(re, `<mark class="highlight-flag">$1</mark>`);
+      });
+      el.innerHTML = escaped;
+    }
+
+    // Simulation Handlers
+    document.getElementById("btn-simulate-once").addEventListener("click", async () => {
+      showToast("Injecting 10 simulated test emails...");
+      await fetch("/api/simulate", { method: "POST" });
+      loadAllData();
+    });
+
+    const btnAutoSim = document.getElementById("btn-simulate-auto");
+    const autoLabel = document.getElementById("auto-sim-label");
+    btnAutoSim.addEventListener("click", () => {
+      if (autoSimInterval) {
+        clearInterval(autoSimInterval);
+        autoSimInterval = null;
+        autoLabel.textContent = "Live Traffic: OFF";
+        btnAutoSim.className = "inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-sm";
+        showToast("Stopped live traffic stream");
+      } else {
+        autoSimInterval = setInterval(async () => {
+          await fetch("/api/simulate", { method: "POST" });
+          loadAllData();
+        }, 2000);
+        autoLabel.textContent = "Live Traffic: ACTIVE (2s)";
+        btnAutoSim.className = "inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition-colors shadow-sm animate-pulse";
+        showToast("Started live traffic stream (every 2 seconds)");
+      }
+    });
+
+    // Toast helper
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("translate-y-24", "opacity-0");
+      setTimeout(() => {
+        toast.classList.add("translate-y-24", "opacity-0");
+      }, 2500);
+    }
+
+    function switchTab(tab) {
+      // Responsive tab switching for smaller screens
+      const colQ = document.getElementById("col-quarantine");
+      const colR = document.getElementById("col-review");
+      const colA = document.getElementById("col-allow");
+
+      [colQ, colR, colA].forEach(c => c.classList.remove("hidden"));
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "roc_auc": 1.0,
+  "false_positive_rate": 0.0,
+  "false_negative_rate": 0.0,
+  "confusion_matrix": [
+    [
+      768,
+      0
+    ],
+    [
+      0,
+      756
+    ]
+  ],
+  "top_features": [
+    {
+      "feature": "urgency_word_count",
+      "importance": 0.09800497870277736
+    },
+    {
+      "feature": "suspicious_url_keywords",
+      "importance": 0.07204070259171287
+    },
+    {
+      "feature": "tfidf_com",
+      "importance": 0.06268659242746982
+    },
+    {
+      "feature": "num_hyphens",
+      "importance": 0.05979376040014537
+    },
+    {
+      "feature": "text_length",
+      "importance": 0.058157387835704066
+    },
+    {
+      "feature": "tfidf_immediately",
+      "importance": 0.045231150358972974
+    },
+    {
+      "feature": "url_length",
+      "importance": 0.035019356036651426
+    },
+    {
+      "feature": "tfidf_https",
+      "importance": 0.03252511618909904
+    },
+    {
+      "feature": "num_dots",
+      "importance": 0.030308810349058378
+    },
+    {
+      "feature": "tfidf_verify",
+      "importance": 0.03021583252515687
+    }
+  ],
+  "training_date": "2026-11-20T14:26:43.916013",
+  "test_samples": 1524,
+  "errors": {
+    "false_positives": 0,
+    "false_negatives": 0
+  },
+  "hard_cases": {
+    "total_hard_cases": 50,
+    "hard_accuracy": 0.56,
+    "hard_recall": 0.16,
+    "hard_precision": 0.8
+  }
+}
