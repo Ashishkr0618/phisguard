@@ -52,10 +52,12 @@ def insert_message(
     subject: str = "Scan Request",
     source: str = "user_check",
     final_decision: str | None = None,
+    user_feedback: str | None = None,
 ) -> int:
     """Store a newly analyzed message in the SQLite database and return its new row ID."""
     now = datetime.datetime.now().isoformat()
-    decision = final_decision or auto_decision
+    # Why: User disputes should immediately be routed to the Needs Review queue
+    decision = "review" if user_feedback else (final_decision or auto_decision)
     reasons_json = json.dumps(reasons)
 
     with get_connection() as conn:
@@ -64,9 +66,9 @@ def insert_message(
             INSERT INTO messages (
                 sender, subject, body, score, auto_decision, final_decision,
                 reasons, reviewed_by_human, source, user_feedback, timestamp
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, NULL, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
             """,
-            (sender, subject, body, score, auto_decision, decision, reasons_json, source, now),
+            (sender, subject, body, score, auto_decision, decision, reasons_json, source, user_feedback, now),
         )
         return int(cursor.lastrowid)
 

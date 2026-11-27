@@ -37,6 +37,7 @@ class AnalyzeRequest(BaseModel):
     sender: Optional[str] = "user@domain.local"
     subject: Optional[str] = "Manual Scan Submission"
     source: Optional[str] = "user_check"
+    user_feedback: Optional[str] = None
 
 
 class FeedbackRequest(BaseModel):
@@ -47,18 +48,29 @@ class OverrideRequest(BaseModel):
     decision: str
 
 
-# Pool of realistic emails for traffic simulation
-SIMULATION_POOL = [
+# Pool of realistic emails for traffic simulation across all three operational queues
+SIMULATION_POOL_QUARANTINE = [
     {"sender": "security@chase-support-alert.com", "subject": "Urgent: Account Suspended", "text": "URGENT: Your online banking access is temporarily suspended. Verify your credentials immediately: http://192.168.1.104/chase/login"},
-    {"sender": "notifications@github.com", "subject": "New sign-in from Chrome on macOS", "text": "A new sign-in was detected on your account. If this was you, no action is needed. Review activity: https://github.com/settings/security"},
     {"sender": "billing@netflix-member-update.xyz", "subject": "Payment declined - Action required", "text": "We could not process your latest subscription payment. Update your credit card details within 24 hours: https://netflix.account-billing-alert.xyz/confirm"},
-    {"sender": "calendar-invites@google.com", "subject": "Quarterly Sprint Retrospective", "text": "Hi team, here is the agenda for our retrospective meeting today at 2 PM. Join link: https://meet.google.com/abc-defg-hij"},
     {"sender": "hr-portal@appleid.apple.com.secure-update-acc.org", "subject": "Critical: Verify Direct Deposit", "text": "Action required immediately: Confirm your direct deposit bank details to prevent salary payment delay: https://appleid.apple.com.secure-update-acc.org/payroll"},
-    {"sender": "support@stripe.com", "subject": "Your monthly receipt", "text": "Thank you for your business. Your monthly receipt is ready to download at https://billing.stripe.com/invoice/92819"},
     {"sender": "support@wellsfargo-online-secure.cc", "subject": "Unauthorized transaction flagged", "text": "Alert: Unauthorized withdrawal of $850.00 detected. Verify your password now to cancel: http://wellsfargo-online-secure.cc/verify"},
-    {"sender": "dave@internal-corp.net", "subject": "Lunch catering menu", "text": "Hey all, please pick your Friday team lunch selection from the cafeteria menu: http://bit.ly/lunch-bistro-menu"},
-    {"sender": "admin@microsoft.com", "subject": "Security patch summary", "text": "The monthly Windows server patch summary is available. Read the bulletin: https://learn.microsoft.com/en-us/security-updates"},
     {"sender": "courier@cutt.ly", "subject": "Package delivery notification", "text": "Your express parcel cannot be delivered due to incomplete address. Confirm address immediately: https://cutt.ly/parcel-redirection-notice"},
+]
+
+SIMULATION_POOL_REVIEW = [
+    {"sender": "accounts@vendor-billing-center.net", "subject": "Overdue Invoice #INV-88219", "text": "Urgent action required: Your vendor software license is expired. Review invoice and submit payment: http://vendor-billing-center.net/pay/88219", "feedback": "Employee flagged: Unrecognized vendor asking for immediate ACH payment."},
+    {"sender": "it-helpdesk@corporate-support.info", "subject": "Mandatory Password Expiration Notice", "text": "Your corporate workstation password will expire in 12 hours. Maintain access: https://corporate-support.info/ad-reset", "feedback": "User reported: Sender email domain is .info instead of our company .com."},
+    {"sender": "cfo-office@gmail.com", "subject": "Confidential: Quick task before 3pm", "text": "Are you at your desk? I need an urgent wire transfer initiated for a partner deposit before end of banking day.", "feedback": "Flagged by Finance: Executive impersonation attempt from personal webmail."},
+    {"sender": "dave@external-contractor.org", "subject": "Project specifications draft", "text": "Hi team, please find the updated project architecture diagram shared at http://bit.ly/arch-specs-rev4", "feedback": "User flagged: Legitimate contractor using shortened URL link."},
+    {"sender": "hr@employee-survey-portal.top", "subject": "Annual Employee Satisfaction Survey", "text": "Please complete your mandatory Q4 employee survey before Friday: https://employee-survey-portal.top/login", "feedback": "Flagged by HR: Phishing simulation or suspicious third-party survey host."},
+]
+
+SIMULATION_POOL_ALLOW = [
+    {"sender": "notifications@github.com", "subject": "New sign-in from Chrome on macOS", "text": "A new sign-in was detected on your account. If this was you, no action is needed. Review activity: https://github.com/settings/security"},
+    {"sender": "calendar-invites@google.com", "subject": "Quarterly Sprint Retrospective", "text": "Hi team, here is the agenda for our retrospective meeting today at 2 PM. Join link: https://meet.google.com/abc-defg-hij"},
+    {"sender": "support@stripe.com", "subject": "Your monthly receipt", "text": "Thank you for your business. Your monthly receipt is ready to download at https://billing.stripe.com/invoice/92819"},
+    {"sender": "admin@microsoft.com", "subject": "Security patch summary", "text": "The monthly Windows server patch summary is available. Read the bulletin: https://learn.microsoft.com/en-us/security-updates"},
+    {"sender": "jira@atlassian.net", "subject": "Sprint 42 completed: 18 issues closed", "text": "Sprint 42 has finished. View sprint burndown chart and release notes at https://id.atlassian.com/jira/reports"},
 ]
 
 
@@ -99,8 +111,11 @@ def analyze_and_save(req: AnalyzeRequest):
         sender=req.sender or "user@domain.local",
         subject=req.subject or "Scan Submission",
         source=req.source or "user_check",
+        user_feedback=req.user_feedback,
     )
     res["id"] = msg_id
+    if req.user_feedback:
+        res["decision"] = "review"
     return res
 
 
@@ -169,11 +184,17 @@ def get_metrics():
 
 @app.post("/api/simulate")
 def simulate_traffic():
-    """Push 10 diverse realistic emails through the pipeline to simulate live incoming mail."""
-    # Why: Demonstrates live analyst triage and review workflows on demand
+    """Push 10 balanced emails across Quarantine, Needs Review, and Allowed queues."""
+    # Why: Ensures all three operational queues are actively populated with realistic events
     created = []
-    samples = random.sample(SIMULATION_POOL, min(10, len(SIMULATION_POOL)))
-    for s in samples:
+    # Guarantee 3 Quarantine, 4 Needs Review (user flagged/borderline), 3 Allowed
+    selected = (
+        random.sample(SIMULATION_POOL_QUARANTINE, 3)
+        + random.sample(SIMULATION_POOL_REVIEW, 4)
+        + random.sample(SIMULATION_POOL_ALLOW, 3)
+    )
+    random.shuffle(selected)
+    for s in selected:
         res = pipeline.run_pipeline(s["text"])
         msg_id = db.insert_message(
             body=s["text"],
@@ -183,9 +204,34 @@ def simulate_traffic():
             sender=s["sender"],
             subject=s["subject"],
             source="simulation",
+            user_feedback=s.get("feedback"),
         )
         res["id"] = msg_id
         res["sender"] = s["sender"]
         res["subject"] = s["subject"]
+        res["feedback"] = s.get("feedback")
         created.append(res)
     return {"status": "ok", "count": len(created), "messages": created}
+
+
+@app.post("/api/simulate/borderline")
+def simulate_borderline():
+    """Inject a specific user-flagged borderline email directly into the Needs Review queue."""
+    # Why: Allows reviewers to immediately test human triage on an ambiguous, disputed email
+    sample = random.choice(SIMULATION_POOL_REVIEW)
+    res = pipeline.run_pipeline(sample["text"])
+    msg_id = db.insert_message(
+        body=sample["text"],
+        score=res["score"],
+        auto_decision=res["decision"],
+        reasons=res["reasons"],
+        sender=sample["sender"],
+        subject=sample["subject"],
+        source="simulation",
+        user_feedback=sample.get("feedback"),
+    )
+    res["id"] = msg_id
+    res["sender"] = sample["sender"]
+    res["subject"] = sample["subject"]
+    res["feedback"] = sample.get("feedback")
+    return {"status": "ok", "message": res}

@@ -3,44 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PhishGuard | Real-Time Phishing Checker</title>
+  <title>PhishGuard | Real-Time Phishing & Scam Inspector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .risk-fill { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .risk-fill { transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
     mark.highlight-flag {
       background-color: #FEF08A;
-      color: #854D0E;
+      color: #713F12;
       padding: 0.15rem 0.35rem;
-      border-radius: 0.25rem;
+      border-radius: 0.3rem;
       border: 1px solid #FACC15;
       font-weight: 600;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
   <!-- Top Navigation Bar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30 shadow-lg shadow-black/20">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      <div class="flex items-center space-x-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 ring-1 ring-white/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
         </div>
         <div>
-          <span class="text-xl font-bold tracking-tight text-slate-900">PhishGuard</span>
-          <span class="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">User Check</span>
+          <span class="text-lg font-extrabold tracking-tight text-white">PhishGuard</span>
+          <span class="ml-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/30">User Protection Shield</span>
         </div>
       </div>
-      <div class="flex items-center space-x-4">
-        <a href="/dashboard" class="inline-flex items-center text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors">
+
+      <div class="flex items-center space-x-3">
+        <a href="/dashboard" class="inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-slate-600 transition-all shadow-sm">
           <span>Reviewer Dashboard</span>
-          <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 ml-1.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
           </svg>
         </a>
@@ -48,108 +50,126 @@
     </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="flex-grow max-w-4xl mx-auto px-4 py-8 w-full">
-    <!-- Header Hero -->
-    <div class="text-center mb-8">
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+  <!-- Main User Area -->
+  <main class="flex-grow max-w-4xl mx-auto px-4 py-10 w-full space-y-6">
+
+    <!-- Hero Header -->
+    <div class="text-center space-y-2">
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>Real-Time Phishing & Social Engineering Analysis</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
         Is this link or email safe?
       </h1>
-      <p class="mt-2 text-base sm:text-lg text-slate-600 max-w-xl mx-auto">
-        Paste any suspicious link, login request, or email message below. We'll analyze it in real time and explain what looks wrong in plain English.
+      <p class="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed">
+        Paste any suspicious link, login prompt, or email. We will inspect it in real time and explain any threats in plain English.
       </p>
     </div>
 
-    <!-- Quick Example Buttons -->
-    <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
-      <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick test:</span>
-      <button id="btn-sample-phish" class="inline-flex items-center text-xs font-medium px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition-colors">
-        <svg class="w-3.5 h-3.5 mr-1.5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-        </svg>
-        Try a phishing example
+    <!-- Quick Preset Buttons -->
+    <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Try Samples:</span>
+      <button id="btn-sample-phish" class="inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition-all hover:scale-105">
+        <span class="w-2 h-2 rounded-full bg-rose-500 mr-1.5"></span>
+        🔴 Phishing Attack (IP Scam)
       </button>
-      <button id="btn-sample-safe" class="inline-flex items-center text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors">
-        <svg class="w-3.5 h-3.5 mr-1.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-        </svg>
-        Try a safe example
+      <button id="btn-sample-borderline" class="inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition-all hover:scale-105">
+        <span class="w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span>
+        🟡 Tricky Borderline (Urgent Invoice)
       </button>
-      <button id="btn-clear" class="text-xs text-slate-500 hover:text-slate-800 underline px-2 py-1">
+      <button id="btn-sample-safe" class="inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition-all hover:scale-105">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5"></span>
+        🟢 Verified Safe (Google Meet)
+      </button>
+      <button id="btn-paste-clip" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition-colors">
+        📋 Paste
+      </button>
+      <button id="btn-clear" class="text-xs text-slate-500 hover:text-slate-300 underline px-2 py-1">
         Clear
       </button>
     </div>
 
-    <!-- Text Input Box Card -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative">
-      <div class="p-4 sm:p-5">
-        <label for="input-text" class="block text-sm font-semibold text-slate-700 mb-2">
-          Paste a link or message to check if it is safe:
+    <!-- Input Card -->
+    <div class="bg-slate-900 rounded-3xl shadow-2xl border border-slate-800 p-5 sm:p-6 space-y-3 relative overflow-hidden ring-1 ring-white/5">
+      <div class="flex items-center justify-between">
+        <label for="input-text" class="text-xs font-bold uppercase tracking-wider text-slate-400">
+          Paste Web Link or Full Email Message:
         </label>
-        <div class="relative">
-          <textarea
-            id="input-text"
-            rows="4"
-            placeholder="e.g. URGENT: Your PayPal account has been suspended! Verify here: http://192.168.1.104/login or https://github.com/settings"
-            class="w-full rounded-xl border border-slate-300 p-3.5 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-slate-400 font-mono transition resize-y"
-          ></textarea>
-
-          <!-- Small Debounce Spinner -->
-          <div id="check-spinner" class="hidden absolute top-3 right-3 flex items-center bg-white/90 px-2 py-1 rounded-md text-xs text-blue-600 font-medium border border-blue-100 shadow-sm">
-            <svg class="animate-spin -ml-0.5 mr-1.5 h-3.5 w-3.5 text-blue-600" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            Analyzing...
-          </div>
+        <div class="flex items-center space-x-2 text-[11px] font-mono text-slate-500">
+          <span id="char-count">0 chars</span>
+          <span id="url-badge" class="hidden text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/30">1 URL detected</span>
         </div>
       </div>
-    </div>
 
-    <!-- Error Banner -->
-    <div id="error-card" class="hidden mt-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start">
-      <svg class="w-5 h-5 mr-2 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-      </svg>
-      <span id="error-text">An error occurred during scanning.</span>
+      <div class="relative">
+        <textarea
+          id="input-text"
+          rows="4"
+          placeholder="e.g. URGENT: Your PayPal account has been suspended! Verify here: http://192.168.1.104/secure-login/paypal"
+          class="w-full rounded-2xl bg-slate-950 border border-slate-800 p-4 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/60 placeholder:text-slate-600 font-mono transition-all resize-y"
+        ></textarea>
+
+        <!-- Live Scan Indicator -->
+        <div id="check-spinner" class="hidden absolute top-3 right-3 flex items-center bg-blue-600/90 text-white px-2.5 py-1 rounded-lg text-xs font-semibold shadow-md">
+          <svg class="animate-spin -ml-0.5 mr-1.5 h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Scanning...
+        </div>
+      </div>
+      <div class="text-[11px] text-slate-500 flex items-center justify-between">
+        <span>⚡ Real-time debounced scan (triggers 500ms after you stop typing).</span>
+        <span class="hidden sm:inline">Press Esc to clear</span>
+      </div>
     </div>
 
     <!-- Friendly Empty State -->
-    <div id="empty-state" class="mt-8 text-center p-8 bg-white/60 rounded-2xl border border-dashed border-slate-300">
-      <div class="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+    <div id="empty-state" class="text-center p-10 bg-slate-900/40 rounded-3xl border border-dashed border-slate-800 space-y-3">
+      <div class="mx-auto w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-blue-400">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
         </svg>
       </div>
-      <h3 class="text-sm font-semibold text-slate-700">Ready to inspect</h3>
-      <p class="text-xs text-slate-500 mt-1">Paste a link or message above, or click one of the quick test buttons.</p>
+      <h3 class="text-sm font-bold text-slate-300">Ready to Inspect</h3>
+      <p class="text-xs text-slate-500 max-w-sm mx-auto">Paste any link, email body, or click one of the quick test buttons above to see the automated safety verdict.</p>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="error-card" class="hidden p-4 rounded-2xl bg-rose-950/40 border border-rose-800/80 text-rose-300 text-xs flex items-start space-x-2.5">
+      <svg class="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+      </svg>
+      <span id="error-text">An error occurred during analysis.</span>
     </div>
 
     <!-- Result Card -->
-    <div id="result-card" class="hidden mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div id="result-card" class="hidden bg-slate-900 rounded-3xl shadow-2xl border border-slate-800 overflow-hidden ring-1 ring-white/10 space-y-0">
+
       <!-- Verdict Banner -->
-      <div id="verdict-banner" class="p-6 transition-colors">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+      <div id="verdict-banner" class="p-6 sm:p-7 border-b border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="space-y-1">
             <div class="flex items-center space-x-2">
-              <span id="verdict-badge" class="px-3.5 py-1 text-sm font-bold rounded-full uppercase tracking-wider">
+              <span id="verdict-badge" class="px-3 py-1 text-xs font-extrabold rounded-full uppercase tracking-wider">
                 Safe
               </span>
-              <span id="verdict-tagline" class="text-xs font-semibold text-slate-500">
-                Automated Confidence Score
+              <span id="verdict-tagline" class="text-xs font-semibold text-slate-400">
+                Calibrated Confidence
               </span>
             </div>
-            <h2 id="verdict-title" class="text-2xl font-extrabold text-slate-900 mt-2">
+            <h2 id="verdict-title" class="text-2xl font-black text-white">
               This message looks safe
             </h2>
           </div>
 
           <!-- Risk Meter Gauge -->
-          <div class="sm:text-right bg-white/70 backdrop-blur-sm p-3.5 rounded-xl border border-slate-200/60 min-w-[180px]">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Phishing Risk</div>
-            <div class="text-3xl font-extrabold text-slate-900 mt-0.5" id="risk-score-display">0.0%</div>
+          <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800/80 min-w-[200px] text-right">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Phishing Risk Score</div>
+            <div class="text-3xl font-extrabold text-white mt-0.5 font-mono" id="risk-score-display">0.0%</div>
             <!-- Meter Bar -->
-            <div class="w-full bg-slate-200 rounded-full h-2.5 mt-2 overflow-hidden">
+            <div class="w-full bg-slate-800 rounded-full h-2.5 mt-2 overflow-hidden">
               <div id="risk-bar" class="risk-fill h-2.5 rounded-full bg-emerald-500" style="width: 0%"></div>
             </div>
           </div>
@@ -157,23 +177,23 @@
       </div>
 
       <!-- Actionable Advice Callout -->
-      <div class="px-6 py-4 bg-slate-50 border-t border-b border-slate-200/80 flex items-start space-x-3">
-        <div id="advice-icon" class="text-blue-600 mt-0.5 flex-shrink-0">
+      <div class="px-6 py-4 bg-slate-950/50 border-b border-slate-800/80 flex items-start space-x-3.5">
+        <div id="advice-icon" class="text-blue-400 mt-0.5 flex-shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
         <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Safety Advice</div>
-          <p id="advice-text" class="text-sm font-semibold text-slate-800 mt-0.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Actionable Safety Guidance</div>
+          <p id="advice-text" class="text-sm font-semibold text-slate-200 mt-0.5">
             Everything looks clear. Always check sender identity if unexpected.
           </p>
         </div>
       </div>
 
       <!-- Plain-English Reasons -->
-      <div class="p-6 border-b border-slate-200">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
+      <div class="p-6 sm:p-7 border-b border-slate-800 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
           Key Reasons (in Plain English)
         </h3>
         <ul id="reasons-list" class="space-y-2.5">
@@ -182,76 +202,74 @@
       </div>
 
       <!-- Suspicious Parts Highlighting -->
-      <div id="highlight-section" class="p-6 border-b border-slate-200 bg-slate-50/50">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">
-            Detected Signals & Triggers
+      <div id="highlight-section" class="p-6 sm:p-7 border-b border-slate-800 bg-slate-950/40 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+            Detected Signals & Triggers Highlighted
           </h3>
-          <span id="highlight-count-badge" class="text-xs font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+          <span id="highlight-count-badge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
             0 triggers detected
           </span>
         </div>
-        <div id="highlight-container" class="p-3.5 bg-white rounded-xl border border-slate-200 font-mono text-xs leading-relaxed break-all text-slate-700 whitespace-pre-wrap max-h-48 overflow-y-auto">
+        <div id="highlight-container" class="p-4 bg-slate-950 rounded-2xl border border-slate-800 font-mono text-xs leading-relaxed break-all text-slate-300 whitespace-pre-wrap max-h-52 overflow-y-auto">
           <!-- Text with highlighted triggers -->
         </div>
       </div>
 
-      <!-- User Feedback Action Bar -->
-      <div class="p-5 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div class="text-xs text-slate-500 text-center sm:text-left">
-          Does this result look incorrect? Flag it so human analysts can review it.
+      <!-- User Feedback Dispute Action Bar -->
+      <div class="p-5 sm:p-6 bg-slate-950/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-xs text-slate-400 text-center sm:text-left">
+          Does this automated result look incorrect? Flag it to send it directly to our security analyst review queue.
         </div>
-        <div class="flex items-center space-x-2 w-full sm:w-auto">
-          <button id="btn-report-feedback" class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors shadow-sm">
-            <svg class="w-4 h-4 mr-1.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clip-rule="evenodd" />
-            </svg>
-            Report wrong result
-          </button>
-        </div>
+        <button id="btn-report-feedback" class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-all hover:scale-105 shadow-sm">
+          <svg class="w-4 h-4 mr-1.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clip-rule="evenodd" />
+          </svg>
+          Report Wrong Result (Send to Analyst)
+        </button>
       </div>
     </div>
 
-    <!-- Feedback Confirmation Toast -->
-    <div id="feedback-success" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between shadow-sm">
-      <div class="flex items-center space-x-2">
-        <svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+    <!-- Dispute Confirmation Banner -->
+    <div id="feedback-success" class="hidden p-4 rounded-2xl bg-emerald-950/50 border border-emerald-800 text-emerald-300 text-xs flex items-center justify-between shadow-lg">
+      <div class="flex items-center space-x-2.5">
+        <svg class="w-5 h-5 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
           <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
         </svg>
-        <span>Thank you! This item has been escalated to security analysts for review.</span>
+        <span><strong>Report Submitted:</strong> Message escalated into the Reviewer Dashboard's <em>Needs Review</em> queue for human verification.</span>
       </div>
-      <button onclick="document.getElementById('feedback-success').classList.add('hidden')" class="text-emerald-700 hover:text-emerald-900 font-bold">&times;</button>
+      <button onclick="document.getElementById('feedback-success').classList.add('hidden')" class="text-emerald-400 hover:text-white font-bold text-lg">&times;</button>
     </div>
 
-    <!-- Recent Checks (Stored in localStorage) -->
-    <section class="mt-12">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">
-          Recent Checks (This Browser)
+    <!-- Recent Checks Tray -->
+    <section class="pt-6 border-t border-slate-900 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Recent Checks (This Browser Session)
         </h3>
-        <button id="btn-clear-history" class="text-xs text-slate-400 hover:text-slate-600 transition-colors">
+        <button id="btn-clear-history" class="text-xs text-slate-500 hover:text-slate-300 transition-colors">
           Clear history
         </button>
       </div>
       <div id="recent-checks-list" class="space-y-2">
         <!-- Rendered from localStorage -->
       </div>
-      <div id="recent-checks-empty" class="text-center py-6 text-xs text-slate-400 bg-white rounded-xl border border-slate-200">
+      <div id="recent-checks-empty" class="text-center py-6 text-xs text-slate-600 bg-slate-900/40 rounded-2xl border border-slate-800">
         No checks recorded in this browser session yet.
       </div>
     </section>
+
   </main>
 
   <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+  <footer class="bg-slate-950 border-t border-slate-900 py-6 mt-12 text-center text-xs text-slate-500">
     <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
       <div>PhishGuard &bull; Real-Time Phishing Detection with Human Override</div>
-      <div class="text-slate-400">Zero external APIs &bull; Self-contained scikit-learn model</div>
+      <div class="text-slate-600 font-mono">Calibrated ML + Zero External APIs</div>
     </div>
   </footer>
 
   <script>
-    // State management
     let debounceTimer = null;
     let currentSavedId = null;
     let currentAnalysis = null;
@@ -262,12 +280,14 @@
     const elEmpty = document.getElementById("empty-state");
     const elError = document.getElementById("error-card");
     const elErrorText = document.getElementById("error-text");
+    const elCharCount = document.getElementById("char-count");
+    const elUrlBadge = document.getElementById("url-badge");
 
-    // Debounced keystroke input listener
     elInput.addEventListener("input", () => {
       const text = elInput.value.trim();
       clearTimeout(debounceTimer);
       currentSavedId = null;
+      updateTextMetrics(elInput.value);
 
       if (!text || text.length < 5) {
         elResult.classList.add("hidden");
@@ -283,15 +303,42 @@
       }, 500);
     });
 
-    // Sample buttons
+    function updateTextMetrics(val) {
+      elCharCount.textContent = `${val.length} chars`;
+      const hasUrl = /https?:\/\/|www\./i.test(val);
+      if (hasUrl) {
+        elUrlBadge.classList.remove("hidden");
+      } else {
+        elUrlBadge.classList.add("hidden");
+      }
+    }
+
+    // Samples
     document.getElementById("btn-sample-phish").addEventListener("click", () => {
-      elInput.value = "URGENT: Your PayPal account has been suspended! Verify immediately to avoid termination: http://192.168.1.104/secure-login/paypal";
+      elInput.value = "URGENT: Your PayPal online account has been suspended! Verify immediately to avoid termination: http://192.168.1.104/secure-login/paypal";
+      elInput.dispatchEvent(new Event("input"));
+    });
+
+    document.getElementById("btn-sample-borderline").addEventListener("click", () => {
+      elInput.value = "Action required: Your vendor software invoice #INV-88219 is overdue. Review invoice details and submit direct ACH payment: http://vendor-billing-center.net/pay/88219";
       elInput.dispatchEvent(new Event("input"));
     });
 
     document.getElementById("btn-sample-safe").addEventListener("click", () => {
-      elInput.value = "Hi team, our sprint retrospective is at 3:00 PM today. Please review the slide deck here: https://google.com/presentation";
+      elInput.value = "Hi team, our quarterly sprint retrospective is at 2:00 PM today. Please join the video call here: https://meet.google.com/abc-defg-hij";
       elInput.dispatchEvent(new Event("input"));
+    });
+
+    document.getElementById("btn-paste-clip").addEventListener("click", async () => {
+      try {
+        const clipText = await navigator.clipboard.readText();
+        if (clipText) {
+          elInput.value = clipText;
+          elInput.dispatchEvent(new Event("input"));
+        }
+      } catch (err) {
+        elInput.focus();
+      }
     });
 
     document.getElementById("btn-clear").addEventListener("click", () => {
@@ -299,7 +346,6 @@
       elInput.dispatchEvent(new Event("input"));
     });
 
-    // API Call: Live Check
     async function performLiveCheck(text) {
       try {
         const res = await fetch("/api/check", {
@@ -311,7 +357,7 @@
         elSpinner.classList.add("hidden");
         if (!res.ok) {
           const err = await res.json();
-          showError(err.detail || "Inspection service error");
+          showError(err.detail || "Inspection error occurred.");
           return;
         }
 
@@ -321,11 +367,10 @@
         saveToRecentHistory(text, data);
       } catch (err) {
         elSpinner.classList.add("hidden");
-        showError("Could not connect to PhishGuard backend service.");
+        showError("Could not reach PhishGuard inspection service.");
       }
     }
 
-    // Render result card
     function renderResult(data, rawText) {
       elError.classList.add("hidden");
       elEmpty.classList.add("hidden");
@@ -343,37 +388,35 @@
       riskBar.style.width = `${Math.min(100, Math.max(0, data.risk_percentage))}%`;
       adviceText.textContent = data.advice;
 
-      // Color scheme based on verdict
       if (data.verdict === "Dangerous") {
-        banner.className = "p-6 bg-red-500/10 border-b border-red-200";
-        badge.className = "px-3.5 py-1 text-xs font-bold rounded-full bg-red-600 text-white uppercase tracking-wider";
+        banner.className = "p-6 sm:p-7 border-b border-rose-900/50 bg-rose-950/30";
+        badge.className = "px-3 py-1 text-xs font-bold rounded-full bg-rose-600 text-white uppercase tracking-wider";
         badge.textContent = "Dangerous";
         title.textContent = "High Risk: Probable Phishing Attack";
-        title.className = "text-2xl font-extrabold text-red-950 mt-2";
-        riskBar.className = "risk-fill h-2.5 rounded-full bg-red-600";
+        title.className = "text-2xl font-extrabold text-rose-300 mt-2";
+        riskBar.className = "risk-fill h-2.5 rounded-full bg-rose-500";
       } else if (data.verdict === "Suspicious") {
-        banner.className = "p-6 bg-amber-500/10 border-b border-amber-200";
-        badge.className = "px-3.5 py-1 text-xs font-bold rounded-full bg-amber-500 text-white uppercase tracking-wider";
+        banner.className = "p-6 sm:p-7 border-b border-amber-900/50 bg-amber-950/30";
+        badge.className = "px-3 py-1 text-xs font-bold rounded-full bg-amber-500 text-slate-950 uppercase tracking-wider";
         badge.textContent = "Suspicious";
-        title.textContent = "Suspicious: Needs Caution";
-        title.className = "text-2xl font-extrabold text-amber-950 mt-2";
-        riskBar.className = "risk-fill h-2.5 rounded-full bg-amber-500";
+        title.textContent = "Suspicious: Proceed With Caution";
+        title.className = "text-2xl font-extrabold text-amber-300 mt-2";
+        riskBar.className = "risk-fill h-2.5 rounded-full bg-amber-400";
       } else {
-        banner.className = "p-6 bg-emerald-500/10 border-b border-emerald-200";
-        badge.className = "px-3.5 py-1 text-xs font-bold rounded-full bg-emerald-600 text-white uppercase tracking-wider";
+        banner.className = "p-6 sm:p-7 border-b border-emerald-900/50 bg-emerald-950/30";
+        badge.className = "px-3 py-1 text-xs font-bold rounded-full bg-emerald-600 text-white uppercase tracking-wider";
         badge.textContent = "Safe";
         title.textContent = "This message looks safe";
-        title.className = "text-2xl font-extrabold text-emerald-950 mt-2";
-        riskBar.className = "risk-fill h-2.5 rounded-full bg-emerald-600";
+        title.className = "text-2xl font-extrabold text-emerald-300 mt-2";
+        riskBar.className = "risk-fill h-2.5 rounded-full bg-emerald-400";
       }
 
-      // Render reasons list
       reasonsList.innerHTML = "";
       data.reasons.forEach(r => {
         const li = document.createElement("li");
-        li.className = "flex items-start text-sm text-slate-700";
+        li.className = "flex items-start text-xs sm:text-sm text-slate-300";
         li.innerHTML = `
-          <svg class="w-4 h-4 mr-2.5 mt-0.5 flex-shrink-0 ${data.verdict === 'Dangerous' ? 'text-red-500' : (data.verdict === 'Suspicious' ? 'text-amber-500' : 'text-emerald-500')}" fill="currentColor" viewBox="0 0 20 20">
+          <svg class="w-4 h-4 mr-2.5 mt-0.5 flex-shrink-0 ${data.verdict === 'Dangerous' ? 'text-rose-400' : (data.verdict === 'Suspicious' ? 'text-amber-400' : 'text-emerald-400')}" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
           </svg>
           <span>${escapeHtml(r)}</span>
@@ -381,23 +424,20 @@
         reasonsList.appendChild(li);
       });
 
-      // Render triggers & highlighted text
       renderHighlights(rawText, data.highlights || []);
     }
 
-    // Highlighting implementation
     function renderHighlights(rawText, highlights) {
       const container = document.getElementById("highlight-container");
       const badge = document.getElementById("highlight-count-badge");
       badge.textContent = `${highlights.length} trigger${highlights.length === 1 ? '' : 's'} flagged`;
 
       if (!highlights.length) {
-        container.innerHTML = `<span class="text-slate-400 italic">No suspicious triggers identified.</span><br/>${escapeHtml(rawText)}`;
+        container.innerHTML = `<span class="text-slate-500 italic">No suspicious triggers identified.</span><br/>${escapeHtml(rawText)}`;
         return;
       }
 
       let escaped = escapeHtml(rawText);
-      // Sort highlights longest first to prevent inner word collision
       const sorted = [...highlights].sort((a, b) => b.length - a.length);
       sorted.forEach(term => {
         if (!term) return;
@@ -408,39 +448,33 @@
       container.innerHTML = escaped;
     }
 
-    // Report wrong result handler
     document.getElementById("btn-report-feedback").addEventListener("click", async () => {
       const text = elInput.value.trim();
       if (!text) return;
 
       try {
-        // If not yet persisted in SQLite, analyze & save first to obtain ID
         if (!currentSavedId) {
           const saveRes = await fetch("/api/analyze", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text, source: "user_check" })
+            body: JSON.stringify({ text, source: "user_check", user_feedback: "Reported by user from Quick Check UI" })
           });
           const saveData = await saveRes.json();
           currentSavedId = saveData.id;
+        } else {
+          await fetch(`/api/feedback/${currentSavedId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ feedback: "Reported by user from Quick Check UI" })
+          });
         }
 
-        // Post feedback to escalate into Needs Review
-        const fbRes = await fetch(`/api/feedback/${currentSavedId}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ feedback: "Reported by user as incorrect verdict" })
-        });
-
-        if (fbRes.ok) {
-          document.getElementById("feedback-success").classList.remove("hidden");
-        }
+        document.getElementById("feedback-success").classList.remove("hidden");
       } catch (err) {
         showError("Could not submit feedback to review queue.");
       }
     });
 
-    // Recent checks (localStorage)
     function saveToRecentHistory(text, data) {
       let history = [];
       try {
@@ -456,7 +490,6 @@
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
 
-      // Deduplicate recent
       history = history.filter(h => h.snippet !== snippet);
       history.unshift(item);
       if (history.length > 5) history.pop();
@@ -485,16 +518,16 @@
       empty.classList.add("hidden");
       list.innerHTML = "";
       history.forEach(item => {
-        const badgeColor = item.verdict === 'Dangerous' ? 'bg-red-100 text-red-800' : (item.verdict === 'Suspicious' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+        const badgeColor = item.verdict === 'Dangerous' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : (item.verdict === 'Suspicious' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40');
         const div = document.createElement("div");
-        div.className = "flex items-center justify-between p-3 bg-white rounded-xl border border-slate-200 hover:border-blue-300 transition-colors cursor-pointer text-xs";
+        div.className = "flex items-center justify-between p-3 bg-slate-900 rounded-xl border border-slate-800 hover:border-slate-700 transition-all cursor-pointer text-xs";
         div.innerHTML = `
           <div class="flex items-center space-x-3 overflow-hidden mr-2">
-            <span class="px-2 py-0.5 rounded-full font-bold ${badgeColor} flex-shrink-0">${item.verdict}</span>
-            <span class="font-mono text-slate-700 truncate">${escapeHtml(item.snippet)}</span>
+            <span class="px-2 py-0.5 rounded-full font-bold border ${badgeColor} flex-shrink-0 font-mono">${item.verdict}</span>
+            <span class="font-mono text-slate-300 truncate">${escapeHtml(item.snippet)}</span>
           </div>
           <div class="flex items-center space-x-3 flex-shrink-0 text-slate-400">
-            <span>${item.score}% risk</span>
+            <span class="font-mono font-bold">${item.score}%</span>
             <span>${item.timestamp}</span>
           </div>
         `;
@@ -527,7 +560,6 @@
       return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    // Initial render
     renderHistory();
   </script>
 </body>

@@ -3,340 +3,434 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PhishGuard | Reviewer Dashboard & Triage</title>
+  <title>PhishGuard | Security Analyst SOC Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .drawer-transition { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .drawer-transition { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
     mark.highlight-flag {
       background-color: #FEF08A;
-      color: #854D0E;
-      padding: 0.1rem 0.3rem;
+      color: #713F12;
+      padding: 0.1rem 0.35rem;
       border-radius: 0.25rem;
       border: 1px solid #FACC15;
       font-weight: 600;
     }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- Top Navigation Bar -->
-  <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+  <!-- Top Enterprise SOC Navigation Bar -->
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 shadow-xl shadow-black/20">
+    <div class="max-w-[1700px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand & Mode -->
+      <div class="flex items-center space-x-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 ring-1 ring-white/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
         </div>
         <div>
-          <span class="text-xl font-bold tracking-tight text-white">PhishGuard</span>
-          <span class="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">Analyst Dashboard</span>
+          <div class="flex items-center space-x-2">
+            <span class="text-lg font-extrabold tracking-tight text-white">PhishGuard</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/30">SOC Analyst Edition</span>
+          </div>
+          <div class="flex items-center space-x-2 text-[11px] text-slate-400 mt-0.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>Policy: Quarantine &ge; 90% &bull; Review &ge; 40% &bull; Allow &lt; 40%</span>
+          </div>
         </div>
       </div>
 
-      <!-- Action Bar -->
-      <div class="flex items-center space-x-3">
-        <button id="btn-simulate-once" class="inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors shadow-sm">
-          <svg class="w-3.5 h-3.5 mr-1.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+      <!-- Action & Simulation Bar -->
+      <div class="flex items-center space-x-2.5">
+        <!-- Quick Borderline Injector (Solves empty middle queue) -->
+        <button id="btn-inject-review" title="Inject a tricky borderline or user-flagged email into Needs Review" class="hidden sm:inline-flex items-center text-xs font-semibold px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition-all hover:scale-[1.02] shadow-sm">
+          <svg class="w-3.5 h-3.5 mr-1.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
-          Simulate Batch (+10)
+          + Inject Flagged Case
         </button>
 
-        <button id="btn-simulate-auto" class="inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-white mr-1.5 animate-pulse"></span>
-          <span id="auto-sim-label">Live Traffic: OFF</span>
+        <!-- Batch Simulator -->
+        <button id="btn-simulate-once" class="inline-flex items-center text-xs font-semibold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all hover:scale-[1.02] shadow-sm">
+          <svg class="w-3.5 h-3.5 mr-1.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Simulate Balanced Batch (+10)
         </button>
 
-        <a href="/" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-2 rounded-lg border border-slate-700 hover:border-slate-500 transition-colors">
+        <!-- Continuous Stream Toggle -->
+        <button id="btn-simulate-auto" class="inline-flex items-center text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md shadow-emerald-900/30">
+          <span class="w-2 h-2 rounded-full bg-white mr-2 animate-pulse"></span>
+          <span id="auto-sim-label">Live Stream: OFF</span>
+        </button>
+
+        <a href="/" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 transition-colors">
           &larr; User View
         </a>
       </div>
     </div>
   </header>
 
-  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-6">
+  <!-- Main App Workspace -->
+  <main class="flex-grow max-w-[1700px] mx-auto px-4 sm:px-6 py-6 w-full space-y-6">
 
-    <!-- Top Live Stats Counters -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Scanned</div>
-        <div class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-scanned">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">All ingested events</div>
+    <!-- KPI Summary Metric Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+      <!-- Total Scanned -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-lg relative overflow-hidden">
+        <div class="flex items-center justify-between text-xs text-slate-400 font-semibold uppercase tracking-wider">
+          <span>Total Scanned</span>
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        </div>
+        <div class="text-3xl font-extrabold text-white mt-1.5" id="stat-scanned">0</div>
+        <div class="text-[11px] text-slate-400 mt-1 flex items-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400 mr-1.5"></span>
+          All ingested emails & URLs
+        </div>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-red-200 shadow-sm border-l-4 border-l-red-500">
-        <div class="text-xs font-semibold text-red-600 uppercase tracking-wider">Quarantined</div>
-        <div class="text-2xl font-extrabold text-red-700 mt-1" id="stat-quarantine">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">High confidence threats</div>
+
+      <!-- Quarantined (Red) -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-rose-900/50 shadow-lg relative overflow-hidden border-l-4 border-l-rose-500">
+        <div class="flex items-center justify-between text-xs text-rose-400 font-semibold uppercase tracking-wider">
+          <span>Quarantined</span>
+          <span class="text-[10px] bg-rose-500/10 text-rose-400 px-1.5 py-0.5 rounded font-mono">&ge; 90%</span>
+        </div>
+        <div class="text-3xl font-extrabold text-rose-400 mt-1.5" id="stat-quarantine">0</div>
+        <div class="text-[11px] text-slate-400 mt-1 flex items-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1.5"></span>
+          Auto-blocked threats
+        </div>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-amber-200 shadow-sm border-l-4 border-l-amber-500">
-        <div class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Needs Review</div>
-        <div class="text-2xl font-extrabold text-amber-700 mt-1" id="stat-review">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Borderline or user flagged</div>
+
+      <!-- Needs Review (Amber - The user's focus) -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-amber-900/50 shadow-lg relative overflow-hidden border-l-4 border-l-amber-500 ring-1 ring-amber-500/20">
+        <div class="flex items-center justify-between text-xs text-amber-400 font-semibold uppercase tracking-wider">
+          <span>Needs Review</span>
+          <span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-mono">40% &ndash; 89%</span>
+        </div>
+        <div class="text-3xl font-extrabold text-amber-400 mt-1.5 flex items-baseline justify-between">
+          <span id="stat-review">0</span>
+          <span class="text-xs font-semibold text-amber-300/80" id="stat-flagged-count">0 user flagged</span>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1 flex items-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5"></span>
+          Borderline threats & user reports
+        </div>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-sm border-l-4 border-l-emerald-500">
-        <div class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Allowed</div>
-        <div class="text-2xl font-extrabold text-emerald-700 mt-1" id="stat-allow">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Verified safe traffic</div>
+
+      <!-- Allowed (Emerald) -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-emerald-900/50 shadow-lg relative overflow-hidden border-l-4 border-l-emerald-500">
+        <div class="flex items-center justify-between text-xs text-emerald-400 font-semibold uppercase tracking-wider">
+          <span>Allowed</span>
+          <span class="text-[10px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded font-mono">&lt; 40%</span>
+        </div>
+        <div class="text-3xl font-extrabold text-emerald-400 mt-1.5" id="stat-allow">0</div>
+        <div class="text-[11px] text-slate-400 mt-1 flex items-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span>
+          Verified safe communications
+        </div>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-purple-200 shadow-sm border-l-4 border-l-purple-500 col-span-2 sm:col-span-1">
-        <div class="text-xs font-semibold text-purple-600 uppercase tracking-wider">Human Overrides</div>
-        <div class="text-2xl font-extrabold text-purple-700 mt-1" id="stat-overrides">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Analyst corrections</div>
+
+      <!-- Human Overrides (Purple) -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-purple-900/50 shadow-lg relative overflow-hidden border-l-4 border-l-purple-500 col-span-2 sm:col-span-1">
+        <div class="flex items-center justify-between text-xs text-purple-400 font-semibold uppercase tracking-wider">
+          <span>Human Overrides</span>
+          <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </div>
+        <div class="text-3xl font-extrabold text-purple-400 mt-1.5" id="stat-overrides">0</div>
+        <div class="text-[11px] text-slate-400 mt-1 flex items-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-purple-400 mr-1.5"></span>
+          Analyst ground-truth decisions
+        </div>
       </div>
     </section>
 
-    <!-- Metrics & Confusion Matrix Section -->
-    <section class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 border-b border-slate-200 gap-4">
+    <!-- Performance & Confusion Matrix Section (Collapsible SOC Card) -->
+    <section class="bg-slate-900 p-6 rounded-3xl border border-slate-800 shadow-xl space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 border-b border-slate-800 gap-4">
         <div>
-          <h2 class="text-lg font-bold text-slate-900 tracking-tight">Model Performance & Confusion Matrix</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Compare offline test metrics against live analyst oversight and post-correction state.</p>
+          <div class="flex items-center space-x-2">
+            <h2 class="text-base font-bold text-white tracking-tight">Model Diagnostics & Confusion Matrix</h2>
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Calibrated Random Forest</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Evaluate offline domain-split accuracy alongside real-time human analyst corrections.</p>
         </div>
 
-        <!-- Matrix Toggle Buttons -->
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
-          <button id="toggle-mat-test" class="px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm">
+        <!-- Matrix View Mode Toggles -->
+        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs font-semibold">
+          <button id="toggle-mat-test" class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white shadow-md transition-all">
             Model on Test Data
           </button>
-          <button id="toggle-mat-live" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">
-            Live (Reviewed)
+          <button id="toggle-mat-live" class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">
+            Live Stream (Auto vs Reviewer)
           </button>
-          <button id="toggle-mat-post" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">
+          <button id="toggle-mat-post" class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">
             After Human Fix
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
         <!-- 2x2 Confusion Matrix Visual Grid -->
-        <div class="md:col-span-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500" id="matrix-mode-label">
+        <div class="md:col-span-5 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400" id="matrix-mode-label">
               Offline Test Confusion Matrix
             </span>
-            <span class="text-xs text-slate-400" id="matrix-total-label">1,524 samples</span>
+            <span class="text-xs font-mono text-slate-400" id="matrix-total-label">1,524 test emails</span>
           </div>
 
-          <!-- 2x2 Grid with Plain Labels -->
-          <div class="grid grid-cols-2 gap-2.5">
+          <!-- 2x2 Grid -->
+          <div class="grid grid-cols-2 gap-3">
             <!-- TN: Correctly Allowed -->
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-              <div class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Correctly Allowed (TN)</div>
-              <div class="text-2xl font-extrabold text-emerald-900 mt-1" id="cm-tn">0</div>
-              <div class="text-xs font-medium text-emerald-700 mt-0.5" id="cm-tn-pct">0.0%</div>
+            <div class="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-800/60 text-center relative overflow-hidden group hover:border-emerald-600 transition-colors">
+              <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Correctly Allowed (TN)</div>
+              <div class="text-3xl font-extrabold text-emerald-300 mt-1 font-mono" id="cm-tn">0</div>
+              <div class="text-xs font-medium text-emerald-400/80 mt-0.5 font-mono" id="cm-tn-pct">0.0%</div>
+              <div class="text-[10px] text-slate-400 mt-1">Safe emails allowed</div>
             </div>
 
             <!-- FP: False Alarm -->
-            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-center">
-              <div class="text-[11px] font-bold text-red-800 uppercase tracking-wider">False Alarm (FP)</div>
-              <div class="text-2xl font-extrabold text-red-900 mt-1" id="cm-fp">0</div>
-              <div class="text-xs font-medium text-red-700 mt-0.5" id="cm-fp-pct">0.0%</div>
+            <div class="p-4 rounded-2xl bg-rose-950/40 border border-rose-800/60 text-center relative overflow-hidden group hover:border-rose-600 transition-colors">
+              <div class="text-[11px] font-bold text-rose-400 uppercase tracking-wider">False Alarm (FP)</div>
+              <div class="text-3xl font-extrabold text-rose-300 mt-1 font-mono" id="cm-fp">0</div>
+              <div class="text-xs font-medium text-rose-400/80 mt-0.5 font-mono" id="cm-fp-pct">0.0%</div>
+              <div class="text-[10px] text-slate-400 mt-1">Legit email flagged</div>
             </div>
 
             <!-- FN: Missed Phishing -->
-            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-center">
-              <div class="text-[11px] font-bold text-red-800 uppercase tracking-wider">Missed Phishing (FN)</div>
-              <div class="text-2xl font-extrabold text-red-900 mt-1" id="cm-fn">0</div>
-              <div class="text-xs font-medium text-red-700 mt-0.5" id="cm-fn-pct">0.0%</div>
+            <div class="p-4 rounded-2xl bg-rose-950/40 border border-rose-800/60 text-center relative overflow-hidden group hover:border-rose-600 transition-colors">
+              <div class="text-[11px] font-bold text-rose-400 uppercase tracking-wider">Missed Phishing (FN)</div>
+              <div class="text-3xl font-extrabold text-rose-300 mt-1 font-mono" id="cm-fn">0</div>
+              <div class="text-xs font-medium text-rose-400/80 mt-0.5 font-mono" id="cm-fn-pct">0.0%</div>
+              <div class="text-[10px] text-slate-400 mt-1">Sneaky phishing slipped</div>
             </div>
 
             <!-- TP: Caught Phishing -->
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-              <div class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Caught Phishing (TP)</div>
-              <div class="text-2xl font-extrabold text-emerald-900 mt-1" id="cm-tp">0</div>
-              <div class="text-xs font-medium text-emerald-700 mt-0.5" id="cm-tp-pct">0.0%</div>
+            <div class="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-800/60 text-center relative overflow-hidden group hover:border-emerald-600 transition-colors">
+              <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Caught Phishing (TP)</div>
+              <div class="text-3xl font-extrabold text-emerald-300 mt-1 font-mono" id="cm-tp">0</div>
+              <div class="text-xs font-medium text-emerald-400/80 mt-0.5 font-mono" id="cm-tp-pct">0.0%</div>
+              <div class="text-[10px] text-slate-400 mt-1">Attacks intercepted</div>
             </div>
           </div>
 
-          <div class="mt-3 text-[11px] text-slate-500 italic text-center" id="matrix-footnote">
-            Green cells show accurate classifications; red cells highlight false alarms and missed threats.
+          <div class="text-[11px] text-slate-400 italic text-center" id="matrix-footnote">
+            Green cells represent accurate detections; red cells track false alarms and missed threats.
           </div>
         </div>
 
         <!-- Chart.js Performance Bar Chart -->
-        <div class="md:col-span-4 flex flex-col justify-between">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-            Evaluation Metrics
+        <div class="md:col-span-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Statistical Quality</span>
+            <span class="text-[11px] text-slate-400">Target &ge; 95%</span>
           </div>
-          <div class="h-44 w-full">
+          <div class="h-44 w-full bg-slate-950/60 p-2 rounded-2xl border border-slate-800">
             <canvas id="metricsChart"></canvas>
           </div>
-          <div class="flex justify-around text-center text-xs text-slate-600 mt-2">
-            <div><span class="font-bold text-slate-800" id="lbl-acc">0%</span><br/>Accuracy</div>
-            <div><span class="font-bold text-slate-800" id="lbl-prec">0%</span><br/>Precision</div>
-            <div><span class="font-bold text-slate-800" id="lbl-rec">0%</span><br/>Recall</div>
-            <div><span class="font-bold text-slate-800" id="lbl-f1">0%</span><br/>F1</div>
+          <div class="grid grid-cols-4 text-center text-xs bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+            <div><span class="font-bold text-white font-mono" id="lbl-acc">0%</span><div class="text-[10px] text-slate-400">Accuracy</div></div>
+            <div><span class="font-bold text-white font-mono" id="lbl-prec">0%</span><div class="text-[10px] text-slate-400">Precision</div></div>
+            <div><span class="font-bold text-white font-mono" id="lbl-rec">0%</span><div class="text-[10px] text-slate-400">Recall</div></div>
+            <div><span class="font-bold text-white font-mono" id="lbl-f1">0%</span><div class="text-[10px] text-slate-400">F1 Score</div></div>
           </div>
         </div>
 
-        <!-- Model Health & Hard Cases Card -->
+        <!-- Health & Hard Cases Card -->
         <div class="md:col-span-3 flex flex-col justify-between space-y-3">
-          <!-- Model Health Card -->
-          <div id="health-card" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex-1">
+          <!-- Model Health Status -->
+          <div id="health-card" class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-800/60 flex-1">
             <div class="flex items-center space-x-2">
-              <span id="health-indicator" class="w-3 h-3 rounded-full bg-emerald-500"></span>
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-800" id="health-status">Model Healthy</span>
+              <span id="health-indicator" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400" id="health-status">System Healthy</span>
             </div>
-            <p class="text-xs text-emerald-900 mt-2" id="health-desc">
-              Phishing recall is &ge; 95%. Malicious URLs are reliably intercepted before inbox delivery.
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed" id="health-desc">
+              Recall is &ge; 95%. Automated filters reliably intercept attacks while preserving legitimate traffic.
             </p>
           </div>
 
-          <!-- Hard Edge Cases Summary -->
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <div class="font-bold text-slate-700 uppercase tracking-wider mb-1">Hard Cases Test Set</div>
-            <p class="text-slate-500 leading-tight">50 adversarial & tricky emails (invoices with urgency, calm links):</p>
-            <div class="mt-2 flex items-center justify-between font-mono">
-              <span class="text-slate-600">Tricky Accuracy:</span>
-              <span class="font-bold text-slate-900" id="hard-acc">56.0%</span>
+          <!-- Hard Edge Cases Benchmark -->
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-300 uppercase tracking-wider text-[11px]">Hard Cases Suite</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/20 text-blue-300">50 Tricky Lures</span>
             </div>
-            <div class="text-[10px] text-amber-700 mt-1 bg-amber-50 p-1.5 rounded border border-amber-200">
-              Why humans matter: Tricky cases with legitimate urgency need human verification.
+            <p class="text-slate-400 text-[11px] leading-relaxed">
+              Adversarial edge cases (urgent invoices, calm phishing links).
+            </p>
+            <div class="flex items-center justify-between font-mono bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 text-xs">Tricky Accuracy:</span>
+              <span class="font-bold text-amber-400 text-xs" id="hard-acc">56.0%</span>
+            </div>
+            <div class="text-[10px] text-amber-300/90 bg-amber-950/40 p-2 rounded-lg border border-amber-800/40 leading-snug">
+              💡 <strong>Human Override Value:</strong> Subtle edge cases require the Needs Review queue for analyst judgment.
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Triage Queues Header & Filters -->
-    <div class="flex items-center justify-between pt-2">
-      <div class="flex items-center space-x-2">
-        <h2 class="text-lg font-bold text-slate-900 tracking-tight">Security Triage Queues</h2>
-        <span class="text-xs text-slate-400 font-mono" id="last-refresh-time">Updated just now</span>
+    <!-- Triage Filter & Search Controls -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+      <div class="flex items-center space-x-3">
+        <h2 class="text-lg font-bold text-white tracking-tight flex items-center">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-500 mr-2.5"></span>
+          Operational Triage Queues
+        </h2>
+        <span class="text-xs text-slate-500 font-mono" id="last-refresh-time">Updated just now</span>
       </div>
-      <div class="flex items-center space-x-1 text-xs">
-        <button onclick="switchTab('quarantine')" id="tab-btn-quarantine" class="px-3 py-1.5 rounded-lg font-bold bg-white text-red-700 border border-slate-200 shadow-sm">
-          Quarantine (<span id="count-tab-quarantine">0</span>)
-        </button>
-        <button onclick="switchTab('review')" id="tab-btn-review" class="px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-slate-900">
-          Review (<span id="count-tab-review">0</span>)
-        </button>
-        <button onclick="switchTab('allow')" id="tab-btn-allow" class="px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-slate-900">
-          Allowed (<span id="count-tab-allow">0</span>)
-        </button>
+
+      <!-- Search & Queue Filters -->
+      <div class="flex items-center space-x-2.5">
+        <div class="relative w-full sm:w-64">
+          <input
+            id="queue-search"
+            type="text"
+            placeholder="Search sender, subject, body..."
+            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-1.5 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+          />
+          <svg class="w-3.5 h-3.5 text-slate-500 absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+
+        <!-- Filter pills -->
+        <button id="filter-all" class="px-2.5 py-1.5 text-xs rounded-lg font-semibold bg-blue-600 text-white transition-colors">All</button>
+        <button id="filter-flagged" class="px-2.5 py-1.5 text-xs rounded-lg font-semibold bg-slate-800 text-slate-400 hover:text-white transition-colors">🚩 Flagged Only</button>
       </div>
     </div>
 
-    <!-- Triage Cards Container (Responsive 3-Column Layout) -->
+    <!-- The 3 Triage Columns (Equal prominent layout) -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <!-- Quarantine Column -->
-      <div id="col-quarantine" class="flex flex-col space-y-3">
-        <div class="flex items-center justify-between p-3 rounded-xl bg-red-100/70 border border-red-200 text-red-900">
-          <span class="text-xs font-bold uppercase tracking-wider flex items-center">
-            <span class="w-2 h-2 rounded-full bg-red-600 mr-2"></span>
-            Quarantine
-          </span>
-          <span class="text-xs font-extrabold" id="badge-count-quarantine">0 items</span>
+
+      <!-- Column 1: Quarantine (Dangerous, >= 90%) -->
+      <div class="flex flex-col space-y-3.5">
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900 border border-rose-900/40 text-rose-300 border-t-4 border-t-rose-500 shadow-md">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span class="text-xs font-bold uppercase tracking-wider">Quarantine</span>
+            <span class="text-[10px] bg-rose-950 text-rose-300 border border-rose-800 px-1.5 py-0.2 rounded font-mono">&ge; 90%</span>
+          </div>
+          <span class="text-xs font-extrabold font-mono" id="badge-count-quarantine">0 items</span>
         </div>
-        <div id="cards-quarantine" class="space-y-3 flex-1">
-          <!-- Cards -->
+
+        <div id="cards-quarantine" class="space-y-3 flex-1 min-h-[350px]">
+          <!-- Quarantine Cards -->
         </div>
       </div>
 
-      <!-- Needs Review Column -->
-      <div id="col-review" class="flex flex-col space-y-3">
-        <div class="flex items-center justify-between p-3 rounded-xl bg-amber-100/70 border border-amber-200 text-amber-900">
-          <span class="text-xs font-bold uppercase tracking-wider flex items-center">
-            <span class="w-2 h-2 rounded-full bg-amber-500 mr-2"></span>
-            Needs Review
-          </span>
-          <span class="text-xs font-extrabold" id="badge-count-review">0 items</span>
+      <!-- Column 2: Needs Review (Suspicious 40-89% + User Flagged) -->
+      <div class="flex flex-col space-y-3.5">
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900 border border-amber-900/40 text-amber-300 border-t-4 border-t-amber-500 shadow-md ring-1 ring-amber-500/20">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="text-xs font-bold uppercase tracking-wider">Needs Review</span>
+            <span class="text-[10px] bg-amber-950 text-amber-300 border border-amber-800 px-1.5 py-0.2 rounded font-mono">40% &ndash; 89%</span>
+          </div>
+          <span class="text-xs font-extrabold font-mono" id="badge-count-review">0 items</span>
         </div>
-        <div id="cards-review" class="space-y-3 flex-1">
-          <!-- Cards -->
+
+        <div id="cards-review" class="space-y-3 flex-1 min-h-[350px]">
+          <!-- Needs Review Cards -->
         </div>
       </div>
 
-      <!-- Allowed Column -->
-      <div id="col-allow" class="flex flex-col space-y-3">
-        <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-100/70 border border-emerald-200 text-emerald-900">
-          <span class="text-xs font-bold uppercase tracking-wider flex items-center">
-            <span class="w-2 h-2 rounded-full bg-emerald-600 mr-2"></span>
-            Allowed
-          </span>
-          <span class="text-xs font-extrabold" id="badge-count-allow">0 items</span>
+      <!-- Column 3: Allowed (Safe, < 40%) -->
+      <div class="flex flex-col space-y-3.5">
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900 border border-emerald-900/40 text-emerald-300 border-t-4 border-t-emerald-500 shadow-md">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-xs font-bold uppercase tracking-wider">Allowed</span>
+            <span class="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-1.5 py-0.2 rounded font-mono">&lt; 40%</span>
+          </div>
+          <span class="text-xs font-extrabold font-mono" id="badge-count-allow">0 items</span>
         </div>
-        <div id="cards-allow" class="space-y-3 flex-1">
-          <!-- Cards -->
+
+        <div id="cards-allow" class="space-y-3 flex-1 min-h-[350px]">
+          <!-- Allowed Cards -->
         </div>
       </div>
+
     </section>
-
   </main>
 
   <!-- Side Drawer for Full Message & Overrides -->
-  <div id="side-drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden transition-opacity">
-    <div id="side-drawer" class="fixed right-0 top-0 bottom-0 w-full max-w-xl bg-white shadow-2xl p-6 flex flex-col justify-between overflow-y-auto transform translate-x-full drawer-transition">
+  <div id="side-drawer-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity">
+    <div id="side-drawer" class="fixed right-0 top-0 bottom-0 w-full max-w-xl bg-slate-900 text-slate-100 border-l border-slate-800 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto transform translate-x-full drawer-transition custom-scrollbar">
       <div>
         <!-- Drawer Header -->
-        <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
           <div>
             <div class="flex items-center space-x-2">
-              <span id="drawer-id-badge" class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-700">#0</span>
+              <span id="drawer-id-badge" class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-300">#0</span>
               <span id="drawer-decision-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase">Safe</span>
-              <span id="drawer-human-badge" class="hidden px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-700">Human Reviewed</span>
+              <span id="drawer-human-badge" class="hidden px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Human Reviewed</span>
             </div>
-            <h3 id="drawer-subject" class="text-lg font-bold text-slate-900 mt-2">Subject Line</h3>
+            <h3 id="drawer-subject" class="text-lg font-bold text-white mt-2">Subject Line</h3>
           </div>
-          <button id="btn-close-drawer" class="text-slate-400 hover:text-slate-700 p-2 text-xl font-bold">&times;</button>
+          <button id="btn-close-drawer" class="text-slate-400 hover:text-white p-2 text-2xl font-bold transition-colors">&times;</button>
         </div>
 
         <!-- Sender & Time Info -->
-        <div class="py-3 text-xs text-slate-600 space-y-1 border-b border-slate-100">
-          <div><strong class="text-slate-800">Sender:</strong> <span id="drawer-sender" class="font-mono">user@domain.local</span></div>
-          <div><strong class="text-slate-800">Timestamp:</strong> <span id="drawer-time">Just now</span></div>
-          <div><strong class="text-slate-800">Score:</strong> <span id="drawer-score" class="font-mono font-bold text-slate-900">0.0%</span></div>
+        <div class="py-3 text-xs text-slate-300 space-y-1.5 border-b border-slate-800">
+          <div><strong class="text-slate-400">Sender:</strong> <span id="drawer-sender" class="font-mono text-slate-200">user@domain.local</span></div>
+          <div><strong class="text-slate-400">Timestamp:</strong> <span id="drawer-time" class="font-mono text-slate-400">Just now</span></div>
+          <div><strong class="text-slate-400">Model Probability:</strong> <span id="drawer-score" class="font-mono font-bold text-amber-400">0.0%</span></div>
         </div>
 
         <!-- User Flagged Alert Note (if any) -->
-        <div id="drawer-user-flag-box" class="hidden my-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-          <strong class="font-bold flex items-center">
-            <svg class="w-4 h-4 mr-1 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+        <div id="drawer-user-flag-box" class="hidden my-4 p-3.5 rounded-xl bg-amber-950/40 border border-amber-800/80 text-xs text-amber-200">
+          <div class="font-bold flex items-center text-amber-300">
+            <svg class="w-4 h-4 mr-1.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
             </svg>
-            User Disputed:
-          </strong>
-          <span id="drawer-user-flag-text" class="mt-1 block italic">Result looked wrong to the user</span>
+            User Dispute / Feedback Escalation:
+          </div>
+          <span id="drawer-user-flag-text" class="mt-1.5 block italic text-amber-100">"Result looked wrong to the employee"</span>
         </div>
 
         <!-- Full Message Body with Highlights -->
         <div class="mt-4">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Message Body (Triggers Highlighted)</div>
-          <div id="drawer-body" class="p-4 bg-slate-50 rounded-xl border border-slate-200 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-all max-h-56 overflow-y-auto">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Message Body (Triggers Highlighted)</div>
+          <div id="drawer-body" class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs leading-relaxed text-slate-300 whitespace-pre-wrap break-all max-h-60 overflow-y-auto custom-scrollbar">
             <!-- Full body rendered here -->
           </div>
         </div>
 
         <!-- Detected Reasons -->
         <div class="mt-4">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Plain English Reasons</div>
-          <ul id="drawer-reasons" class="space-y-1.5 text-xs text-slate-700">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Plain English Reasons</div>
+          <ul id="drawer-reasons" class="space-y-1.5 text-xs text-slate-300">
             <!-- List -->
           </ul>
         </div>
       </div>
 
       <!-- Override Action Controls -->
-      <div class="pt-6 border-t border-slate-200">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Analyst Human Override</div>
+      <div class="pt-6 border-t border-slate-800">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Security Analyst Human Override</div>
         <div class="grid grid-cols-2 gap-3">
-          <button id="btn-override-safe" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-sm flex items-center justify-center">
+          <button id="btn-override-safe" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md shadow-emerald-950/40 flex items-center justify-center">
             <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
             Mark Safe
           </button>
-          <button id="btn-override-phish" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition-colors shadow-sm flex items-center justify-center">
+          <button id="btn-override-phish" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition-all shadow-md shadow-rose-950/40 flex items-center justify-center">
             <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
-            Confirm Phishing
+            Confirm Phish
           </button>
         </div>
       </div>
@@ -345,28 +439,30 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center space-x-3 text-xs font-semibold">
-      <span id="toast-icon">&bull;</span>
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center space-x-3 text-xs font-semibold">
+      <span id="toast-icon" class="text-emerald-400">&bull;</span>
       <span id="toast-msg">Decision updated</span>
     </div>
   </div>
 
   <script>
     // State
-    let currentMatrixMode = "test"; // 'test' | 'live' | 'post'
+    let currentMatrixMode = "test";
     let metricsData = null;
     let autoSimInterval = null;
     let activeMessageId = null;
     let chartInstance = null;
+    let allMessages = [];
+    let currentFilter = "all"; // "all" | "flagged"
 
     // Polling setup: 3 seconds
     setInterval(loadAllData, 3000);
     window.addEventListener("DOMContentLoaded", () => {
       initChart();
       loadAllData();
+      setupSearchAndFilters();
     });
 
-    // Chart.js initialization
     function initChart() {
       const ctx = document.getElementById("metricsChart").getContext("2d");
       chartInstance = new Chart(ctx, {
@@ -384,15 +480,14 @@
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            y: { beginAtZero: true, max: 1.0, ticks: { font: { size: 10 } } },
-            x: { ticks: { font: { size: 10 } } }
+            y: { beginAtZero: true, max: 1.0, ticks: { font: { size: 10 }, color: "#94A3B8" }, grid: { color: "#1E293B" } },
+            x: { ticks: { font: { size: 10 }, color: "#CBD5E1" }, grid: { display: false } }
           },
           plugins: { legend: { display: false } }
         }
       });
     }
 
-    // Load metrics and message queues
     async function loadAllData() {
       await Promise.all([loadMetrics(), loadMessages()]);
       document.getElementById("last-refresh-time").textContent = `Updated ${new Date().toLocaleTimeString()}`;
@@ -421,7 +516,7 @@
       document.getElementById("stat-overrides").textContent = stats.human_overrides;
     }
 
-    // Confusion Matrix Toggle Handlers
+    // Toggle Matrix View
     document.getElementById("toggle-mat-test").addEventListener("click", () => setMatrixMode("test"));
     document.getElementById("toggle-mat-live").addEventListener("click", () => setMatrixMode("live"));
     document.getElementById("toggle-mat-post").addEventListener("click", () => setMatrixMode("post"));
@@ -433,23 +528,21 @@
       const bPost = document.getElementById("toggle-mat-post");
 
       [bTest, bLive, bPost].forEach(b => {
-        b.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900";
+        b.className = "px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
       });
 
       if (mode === "test") {
-        bTest.className = "px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm";
+        bTest.className = "px-3.5 py-1.5 rounded-lg bg-blue-600 text-white shadow-md transition-all";
       } else if (mode === "live") {
-        bLive.className = "px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm";
+        bLive.className = "px-3.5 py-1.5 rounded-lg bg-blue-600 text-white shadow-md transition-all";
       } else {
-        bPost.className = "px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm";
+        bPost.className = "px-3.5 py-1.5 rounded-lg bg-blue-600 text-white shadow-md transition-all";
       }
-
       renderConfusionMatrix();
     }
 
     function renderConfusionMatrix() {
       if (!metricsData || !metricsData.matrices) return;
-
       const mTest = metricsData.matrices.model_test;
       const mLive = metricsData.matrices.live_auto;
       const mPost = metricsData.matrices.after_override;
@@ -469,9 +562,9 @@
       } else if (currentMatrixMode === "live") {
         cm = mLive.matrix || [[0, 0], [0, 0]];
         total = mLive.total || 0;
-        modeLabel.textContent = "Live Stream (Auto vs Human Reviewer)";
+        modeLabel.textContent = "Live Stream (Auto vs Reviewer)";
         totalLabel.textContent = `${total} reviewed items`;
-        footnote.textContent = `Human reviewer ground truth revealed ${mLive.disagreements || 0} initial model error(s).`;
+        footnote.textContent = `Human reviewer truth revealed ${mLive.disagreements || 0} initial model error(s).`;
       } else {
         cm = mPost.matrix || [[0, 0], [0, 0]];
         total = mPost.total || 0;
@@ -488,13 +581,10 @@
 
       document.getElementById("cm-tn").textContent = tn;
       document.getElementById("cm-tn-pct").textContent = `${((tn / divTotal) * 100).toFixed(1)}%`;
-
       document.getElementById("cm-fp").textContent = fp;
       document.getElementById("cm-fp-pct").textContent = `${((fp / divTotal) * 100).toFixed(1)}%`;
-
       document.getElementById("cm-fn").textContent = fn;
       document.getElementById("cm-fn-pct").textContent = `${((fn / divTotal) * 100).toFixed(1)}%`;
-
       document.getElementById("cm-tp").textContent = tp;
       document.getElementById("cm-tp-pct").textContent = `${((tp / divTotal) * 100).toFixed(1)}%`;
     }
@@ -529,33 +619,53 @@
       const desc = document.getElementById("health-desc");
 
       if (rec >= 0.95) {
-        card.className = "p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex-1";
-        indicator.className = "w-3 h-3 rounded-full bg-emerald-500";
-        status.textContent = "Model Healthy";
-        status.className = "text-xs font-bold uppercase tracking-wider text-emerald-800";
-        desc.textContent = `Phishing recall is ${(rec * 100).toFixed(1)}% (&ge; 95%). Threats are reliably intercepted.`;
+        card.className = "p-4 rounded-2xl bg-emerald-950/30 border border-emerald-800/60 flex-1";
+        indicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+        status.textContent = "System Healthy";
+        status.className = "text-xs font-bold uppercase tracking-wider text-emerald-400";
+        desc.textContent = `Recall is ${(rec * 100).toFixed(1)}% (&ge; 95%). Automated filters reliably intercept attacks while preserving legitimate traffic.`;
       } else {
-        card.className = "p-4 rounded-xl bg-amber-50 border border-amber-200 flex-1";
-        indicator.className = "w-3 h-3 rounded-full bg-amber-500";
+        card.className = "p-4 rounded-2xl bg-amber-950/30 border border-amber-800/60 flex-1";
+        indicator.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
         status.textContent = "Attention Needed";
-        status.className = "text-xs font-bold uppercase tracking-wider text-amber-800";
-        desc.textContent = `Phishing recall is ${(rec * 100).toFixed(1)}% (< 95%). Increase training data or adjust review threshold.`;
+        status.className = "text-xs font-bold uppercase tracking-wider text-amber-400";
+        desc.textContent = `Phishing recall is ${(rec * 100).toFixed(1)}% (< 95%). Trigger retrain or expand borderline threshold.`;
       }
     }
 
-    // Load message lists
     async function loadMessages() {
       try {
-        const res = await fetch("/api/messages?limit=60");
+        const res = await fetch("/api/messages?limit=100");
         if (!res.ok) return;
         const data = await res.json();
-        renderMessageColumns(data.messages || []);
+        allMessages = data.messages || [];
+        renderMessageColumns();
       } catch (err) {
         console.error("Failed loading messages:", err);
       }
     }
 
-    function renderMessageColumns(messages) {
+    function setupSearchAndFilters() {
+      const searchInput = document.getElementById("queue-search");
+      searchInput.addEventListener("input", renderMessageColumns);
+
+      document.getElementById("filter-all").addEventListener("click", () => {
+        currentFilter = "all";
+        document.getElementById("filter-all").className = "px-2.5 py-1.5 text-xs rounded-lg font-semibold bg-blue-600 text-white transition-colors";
+        document.getElementById("filter-flagged").className = "px-2.5 py-1.5 text-xs rounded-lg font-semibold bg-slate-800 text-slate-400 hover:text-white transition-colors";
+        renderMessageColumns();
+      });
+
+      document.getElementById("filter-flagged").addEventListener("click", () => {
+        currentFilter = "flagged";
+        document.getElementById("filter-flagged").className = "px-2.5 py-1.5 text-xs rounded-lg font-semibold bg-amber-600 text-white transition-colors";
+        document.getElementById("filter-all").className = "px-2.5 py-1.5 text-xs rounded-lg font-semibold bg-slate-800 text-slate-400 hover:text-white transition-colors";
+        renderMessageColumns();
+      });
+    }
+
+    function renderMessageColumns() {
+      const query = (document.getElementById("queue-search").value || "").toLowerCase().trim();
       const qContainer = document.getElementById("cards-quarantine");
       const rContainer = document.getElementById("cards-review");
       const aContainer = document.getElementById("cards-allow");
@@ -564,9 +674,20 @@
       rContainer.innerHTML = "";
       aContainer.innerHTML = "";
 
-      let countQ = 0, countR = 0, countA = 0;
+      let countQ = 0, countR = 0, countA = 0, flaggedCount = 0;
 
-      messages.forEach(msg => {
+      allMessages.forEach(msg => {
+        if (msg.user_feedback) flaggedCount++;
+
+        // Filter checks
+        if (currentFilter === "flagged" && !msg.user_feedback) return;
+        if (query) {
+          const matchSender = (msg.sender || "").toLowerCase().includes(query);
+          const matchSub = (msg.subject || "").toLowerCase().includes(query);
+          const matchBody = (msg.body || "").toLowerCase().includes(query);
+          if (!matchSender && !matchSub && !matchBody) return;
+        }
+
         const card = createMessageCard(msg);
         if (msg.final_decision === "quarantine") {
           qContainer.appendChild(card);
@@ -583,43 +704,72 @@
       document.getElementById("badge-count-quarantine").textContent = `${countQ} items`;
       document.getElementById("badge-count-review").textContent = `${countR} items`;
       document.getElementById("badge-count-allow").textContent = `${countA} items`;
+      document.getElementById("stat-flagged-count").textContent = `${flaggedCount} user flagged`;
 
-      document.getElementById("count-tab-quarantine").textContent = countQ;
-      document.getElementById("count-tab-review").textContent = countR;
-      document.getElementById("count-tab-allow").textContent = countA;
+      // Check for empty middle column ("Needs Review") and render helpful CTA empty state
+      if (countR === 0) {
+        rContainer.innerHTML = `
+          <div class="p-6 rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 text-center flex flex-col items-center justify-center space-y-3 py-10">
+            <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-300">Needs Review Queue Clean</div>
+              <p class="text-[11px] text-slate-400 max-w-xs mt-1">Borderline emails (40%&ndash;89%) and user-reported disputes appear here.</p>
+            </div>
+            <button onclick="injectBorderlineSample()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-colors">
+              + Inject Flagged Case Now
+            </button>
+          </div>
+        `;
+      }
+      if (countQ === 0) {
+        qContainer.innerHTML = `<div class="p-6 rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 text-center py-10 text-xs text-slate-500">No quarantined items currently in queue.</div>`;
+      }
+      if (countA === 0) {
+        aContainer.innerHTML = `<div class="p-6 rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 text-center py-10 text-xs text-slate-500">No allowed items currently in queue.</div>`;
+      }
     }
 
     function createMessageCard(msg) {
       const div = document.createElement("div");
-      div.className = "bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between space-y-3";
+      div.className = "bg-slate-900/90 p-4 rounded-2xl border border-slate-800 hover:border-slate-700 shadow-md transition-all cursor-pointer flex flex-col justify-between space-y-3 group";
 
       const riskPct = (msg.score * 100).toFixed(1);
-      const isPhish = msg.score >= 0.50;
-      const badgeClass = isPhish ? "bg-red-100 text-red-800 border-red-200" : "bg-emerald-100 text-emerald-800 border-emerald-200";
+      const isHigh = msg.score >= 0.85;
+      const isMedium = msg.score >= 0.40 && msg.score < 0.85;
+      const badgeClass = isHigh ? "bg-rose-500/10 text-rose-400 border-rose-500/30" : (isMedium ? "bg-amber-500/10 text-amber-400 border-amber-500/30" : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30");
+
+      // Prominent User Flag Banner
+      const userFlagBanner = msg.user_feedback ? `
+        <div class="mb-2 p-2 rounded-xl bg-amber-950/60 border border-amber-800/80 text-[11px] text-amber-200 flex items-start space-x-1.5">
+          <span class="text-amber-400 font-bold flex-shrink-0">🚩 User Flag:</span>
+          <span class="truncate italic text-amber-100">${escapeHtml(msg.user_feedback)}</span>
+        </div>
+      ` : '';
+
+      const humanTag = msg.reviewed_by_human ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">✓ Reviewed</span>` : '';
 
       // Reason chips
       const chips = (msg.reasons || []).slice(0, 2).map(r => {
-        const short = r.length > 40 ? r.substring(0, 37) + "..." : r;
-        return `<span class="inline-block px-2 py-0.5 rounded text-[10px] bg-slate-100 text-slate-600 border border-slate-200">${escapeHtml(short)}</span>`;
+        const short = r.length > 36 ? r.substring(0, 34) + "..." : r;
+        return `<span class="inline-block px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 border border-slate-700">${escapeHtml(short)}</span>`;
       }).join(" ");
-
-      const userFlagTag = msg.user_feedback ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">User Flagged</span>` : '';
-      const humanTag = msg.reviewed_by_human ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">Reviewed</span>` : '';
 
       div.innerHTML = `
         <div>
+          ${userFlagBanner}
           <div class="flex items-center justify-between text-xs mb-1.5">
-            <div class="flex items-center space-x-1 overflow-hidden mr-1">
-              <span class="font-mono text-[11px] text-slate-400">#${msg.id}</span>
-              ${userFlagTag}
+            <div class="flex items-center space-x-1.5">
+              <span class="font-mono text-[11px] text-slate-500">#${msg.id}</span>
               ${humanTag}
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">${riskPct}% risk</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono border ${badgeClass}">${riskPct}% risk</span>
           </div>
 
-          <div class="font-bold text-xs text-slate-900 truncate">${escapeHtml(msg.subject || 'Scan Request')}</div>
-          <div class="text-[11px] font-mono text-slate-500 truncate mt-0.5">${escapeHtml(msg.sender || 'unknown')}</div>
-          <p class="text-xs text-slate-600 line-clamp-2 mt-2 leading-relaxed">${escapeHtml(msg.body)}</p>
+          <div class="font-bold text-xs text-white truncate group-hover:text-blue-400 transition-colors">${escapeHtml(msg.subject || 'Scan Request')}</div>
+          <div class="text-[11px] font-mono text-slate-400 truncate mt-0.5">${escapeHtml(msg.sender || 'unknown')}</div>
+          <p class="text-xs text-slate-400 line-clamp-2 mt-2 leading-relaxed">${escapeHtml(msg.body)}</p>
 
           <div class="flex flex-wrap gap-1 mt-2.5">
             ${chips}
@@ -627,17 +777,16 @@
         </div>
 
         <!-- Quick Override Action Buttons -->
-        <div class="flex items-center space-x-2 pt-2 border-t border-slate-100 text-[11px]">
-          <button class="btn-quick-safe flex-1 py-1 px-2 rounded-lg font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors">
-            Mark Safe
+        <div class="flex items-center space-x-2 pt-2.5 border-t border-slate-800 text-[11px]">
+          <button class="btn-quick-safe flex-1 py-1.5 px-2 rounded-xl font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-all">
+            ✓ Mark Safe
           </button>
-          <button class="btn-quick-phish flex-1 py-1 px-2 rounded-lg font-semibold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition-colors">
-            Confirm Phish
+          <button class="btn-quick-phish flex-1 py-1.5 px-2 rounded-xl font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-all">
+            ✕ Confirm Phish
           </button>
         </div>
       `;
 
-      // Quick override button handlers (stop propagation to avoid opening drawer)
       div.querySelector(".btn-quick-safe").addEventListener("click", (e) => {
         e.stopPropagation();
         applyOverride(msg.id, "safe");
@@ -648,12 +797,10 @@
         applyOverride(msg.id, "phishing");
       });
 
-      // Card click opens drawer
       div.addEventListener("click", () => openDrawer(msg));
       return div;
     }
 
-    // Side Drawer Logic
     function openDrawer(msg) {
       activeMessageId = msg.id;
       document.getElementById("drawer-id-badge").textContent = `#${msg.id}`;
@@ -665,11 +812,11 @@
       const decBadge = document.getElementById("drawer-decision-badge");
       decBadge.textContent = msg.final_decision;
       if (msg.final_decision === "quarantine") {
-        decBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-red-100 text-red-800";
+        decBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/30";
       } else if (msg.final_decision === "review") {
-        decBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-800";
+        decBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30";
       } else {
-        decBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-emerald-100 text-emerald-800";
+        decBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
       }
 
       const humBadge = document.getElementById("drawer-human-badge");
@@ -679,26 +826,23 @@
       const flagBox = document.getElementById("drawer-user-flag-box");
       const flagText = document.getElementById("drawer-user-flag-text");
       if (msg.user_feedback) {
-        flagText.textContent = msg.user_feedback;
+        flagText.textContent = `"${msg.user_feedback}"`;
         flagBox.classList.remove("hidden");
       } else {
         flagBox.classList.add("hidden");
       }
 
-      // Render body with highlighting
       renderDrawerBody(msg.body);
 
-      // Render reasons
       const reasonsList = document.getElementById("drawer-reasons");
       reasonsList.innerHTML = "";
       (msg.reasons || []).forEach(r => {
         const li = document.createElement("li");
         li.className = "flex items-start";
-        li.innerHTML = `<span class="text-blue-500 mr-2 font-bold">&bull;</span><span>${escapeHtml(r)}</span>`;
+        li.innerHTML = `<span class="text-blue-400 mr-2 font-bold">&bull;</span><span>${escapeHtml(r)}</span>`;
         reasonsList.appendChild(li);
       });
 
-      // Show drawer
       const backdrop = document.getElementById("side-drawer-backdrop");
       const drawer = document.getElementById("side-drawer");
       backdrop.classList.remove("hidden");
@@ -745,8 +889,7 @@
 
     function renderDrawerBody(text) {
       const el = document.getElementById("drawer-body");
-      // Highlight simple suspicious triggers in drawer
-      const suspiciousTerms = ["urgent", "verify", "suspended", "password", "bank", "login", "account", "immediately"];
+      const suspiciousTerms = ["urgent", "verify", "suspended", "password", "bank", "login", "account", "immediately", "payroll", "invoice", "cutt.ly", "bit.ly"];
       let escaped = escapeHtml(text);
       suspiciousTerms.forEach(term => {
         const re = new RegExp(`\\b(${term})\\b`, "gi");
@@ -755,12 +898,20 @@
       el.innerHTML = escaped;
     }
 
-    // Simulation Handlers
+    // Simulations
     document.getElementById("btn-simulate-once").addEventListener("click", async () => {
-      showToast("Injecting 10 simulated test emails...");
+      showToast("Injecting balanced batch across all 3 queues...");
       await fetch("/api/simulate", { method: "POST" });
       loadAllData();
     });
+
+    document.getElementById("btn-inject-review").addEventListener("click", injectBorderlineSample);
+
+    async function injectBorderlineSample() {
+      showToast("Injecting user-flagged case into Needs Review...");
+      await fetch("/api/simulate/borderline", { method: "POST" });
+      loadAllData();
+    }
 
     const btnAutoSim = document.getElementById("btn-simulate-auto");
     const autoLabel = document.getElementById("auto-sim-label");
@@ -768,21 +919,20 @@
       if (autoSimInterval) {
         clearInterval(autoSimInterval);
         autoSimInterval = null;
-        autoLabel.textContent = "Live Traffic: OFF";
-        btnAutoSim.className = "inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-sm";
-        showToast("Stopped live traffic stream");
+        autoLabel.textContent = "Live Stream: OFF";
+        btnAutoSim.className = "inline-flex items-center text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md shadow-emerald-900/30";
+        showToast("Stopped live stream");
       } else {
         autoSimInterval = setInterval(async () => {
           await fetch("/api/simulate", { method: "POST" });
           loadAllData();
         }, 2000);
-        autoLabel.textContent = "Live Traffic: ACTIVE (2s)";
-        btnAutoSim.className = "inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition-colors shadow-sm animate-pulse";
-        showToast("Started live traffic stream (every 2 seconds)");
+        autoLabel.textContent = "Live Stream: ACTIVE (2s)";
+        btnAutoSim.className = "inline-flex items-center text-xs font-semibold px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white transition-all shadow-md shadow-amber-900/30 animate-pulse";
+        showToast("Started live stream (every 2s)");
       }
     });
 
-    // Toast helper
     function showToast(msg) {
       const toast = document.getElementById("toast");
       document.getElementById("toast-msg").textContent = msg;
@@ -790,15 +940,6 @@
       setTimeout(() => {
         toast.classList.add("translate-y-24", "opacity-0");
       }, 2500);
-    }
-
-    function switchTab(tab) {
-      // Responsive tab switching for smaller screens
-      const colQ = document.getElementById("col-quarantine");
-      const colR = document.getElementById("col-review");
-      const colA = document.getElementById("col-allow");
-
-      [colQ, colR, colA].forEach(c => c.classList.remove("hidden"));
     }
 
     function escapeHtml(str) {
